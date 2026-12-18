@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { Sparkles, Pause } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { OctopusScene } from './OctopusScene';
 import type { MediaBlock } from '../types';
 import { PinyinText } from './PinyinText';
 
@@ -9,95 +9,72 @@ interface MediaCardProps {
 }
 
 export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
-  const [videoAvailable, setVideoAvailable] = useState(false);
-  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  const hasCandidateVideo = block.mediaKind === 'video_or_image' && Boolean(block.videoUrl);
-
-  useEffect(() => {
-    let cancelled = false;
-    setIsPlayingVideo(false);
-    setVideoAvailable(false);
-
-    if (!hasCandidateVideo || !block.videoUrl) return;
-
-    // Verify the video file actually exists and is a video (avoid SPA HTML fallback)
-    fetch(block.videoUrl, { method: 'HEAD' })
-      .then((res) => {
-        if (cancelled) return;
-        const ct = res.headers.get('content-type') || '';
-        const isVideo = res.ok && (ct.startsWith('video/') || ct === 'application/octet-stream');
-        setVideoAvailable(isVideo);
-      })
-      .catch(() => {
-        if (!cancelled) setVideoAvailable(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [hasCandidateVideo, block.videoUrl]);
-
-  const handleToggleVideo = () => {
-    if (!videoAvailable) return;
-    setIsPlayingVideo((prev) => !prev);
-  };
-
-  useEffect(() => {
-    if (isPlayingVideo && videoRef.current) {
-      videoRef.current.play().catch(() => {
-        setIsPlayingVideo(false);
-      });
+  const image = useRef<HTMLImageElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [phase, setPhase] = useState<'waiting'|'playing'|'ended'|'failed'>('waiting');
+  const animated = block.imageUrl === '/media/day-01/scene-03.jpg';
+  const movie = block.mediaKind === 'video_or_image' && !!block.videoUrl;
+  const parcel = block.imageUrl.startsWith('/media/day-05/');
+  const playable = (animated || movie || parcel) && phase !== 'failed';
+  const label = typeof block.caption === 'string' ? block.caption : block.caption?.text || '故事插图';
+  const finish = useCallback(() => setPhase('ended'), []);
+  const play = useCallback(() => {
+    setPhase('playing');
+    const player = video.current;
+    if (player) {
+      player.muted = true;
+      player.play().catch(() => setPhase(state => state === 'playing' ? 'ended' : state));
     }
-  }, [isPlayingVideo]);
+  }, []);
 
+  useEffect(() => {
+    if (!loaded || !playable || phase !== 'waiting' || !image.current) return;
+    let visible = false;
+    let timer: number | undefined;
+    function schedule() {
+      window.clearTimeout(timer);
+      if (visible && !document.hidden) timer = window.setTimeout(play, 2000);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.5;
+      schedule();
+    }, {threshold: 0.5});
+    observer.observe(image.current);
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [loaded, playable, phase, play]);
+
+  useEffect(() => {
+    if (!parcel || phase !== 'playing') return;
+    const timer = window.setTimeout(finish, 5000);
+    return () => window.clearTimeout(timer);
+  }, [parcel, phase, finish]);
+
+  const replay = playable && phase === 'ended';
   return (
     <figure className="my-6">
       <div className="relative overflow-hidden rounded-3xl bg-amber-100/60 shadow-sm ring-1 ring-amber-900/10 aspect-video">
-        {isPlayingVideo && videoAvailable && block.videoUrl ? (
-          <video
-            ref={videoRef}
-            src={block.videoUrl}
-            poster={block.imageUrl}
-            autoPlay
-            loop
-            muted
-            playsInline
-            onError={() => {
-              setIsPlayingVideo(false);
-              setVideoAvailable(false);
-            }}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <img
-            src={block.imageUrl}
-            alt={typeof block.caption === 'string' ? block.caption : block.caption?.text || '故事插图'}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
+        <img ref={image} src={block.imageUrl} alt={label} loading="lazy"
+          onLoad={() => setLoaded(true)} className="h-full w-full object-cover" />
+        {parcel && phase === 'playing' && (
+          <img className="absolute inset-0 h-full w-full object-cover" alt=""
+            src={block.imageUrl.replace('.svg','-play.svg')} />
         )}
-
-        {videoAvailable && (
-          <button
-            type="button"
-            onClick={handleToggleVideo}
-            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-amber-500/95 px-4 py-2 text-sm font-semibold text-white shadow-md backdrop-blur-sm transition hover:bg-amber-600 active:scale-95 cursor-pointer"
-          >
-            {isPlayingVideo ? (
-              <>
-                <Pause className="h-4 w-4" />
-                <span>静静看图</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                <span>让画面动起来</span>
-              </>
-            )}
-          </button>
+        {movie && block.videoUrl && (
+          <video ref={video} src={block.videoUrl} muted playsInline preload="metadata"
+            onEnded={finish} onError={() => setPhase('failed')}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{opacity: phase === 'playing' ? 1 : 0}} poster={block.imageUrl} />
         )}
+        {animated && phase === 'playing' && image.current &&
+          <OctopusScene img={image.current} onEnd={finish} />}
+        {replay && <button type="button" aria-label={'重播：' + label} onClick={play}
+          className="absolute inset-0 w-full h-full cursor-pointer bg-transparent" />}
       </div>
 
       {block.caption && (

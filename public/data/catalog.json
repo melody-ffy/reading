@@ -85,10 +85,10 @@
       "title": "一个快递是怎么一夜送到家的？",
       "summary": "追踪一个小包裹从仓库到家门口的奇幻旅程",
       "badgeIcon": "📦",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-05/1.svg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-05.json"
     },
     {
       "day": 6,
