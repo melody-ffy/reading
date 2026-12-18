@@ -1,0 +1,18 @@
+{
+  "name": "七岁寒假 30 天奇妙阅读计划",
+  "short_name": "寒假阅读",
+  "description": "给 7 岁孩子的寒假 30 天中文科普阅读与亲子思考 PWA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#FAF6EE",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
