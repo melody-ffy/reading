@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "七岁寒假 30 天奇妙阅读计划",
   "subtitle": "每天 15–25 分钟 · 科普探索与生活思考",
   "targetAge": 7,
@@ -61,10 +61,10 @@
       "title": "霸王龙的小短手到底有什么用？",
       "summary": "别笑它胳膊短，科学家发现它可不是摆设",
       "badgeIcon": "🦖",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-03/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-03.json"
     },
     {
       "day": 4,
@@ -73,10 +73,10 @@
       "title": "为什么井盖大多是圆形的？",
       "summary": "走在马路上低头看看，几何形状里的安全大智慧",
       "badgeIcon": "⭕",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-04/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-04.json"
     },
     {
       "day": 5,
