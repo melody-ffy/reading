@@ -63,7 +63,7 @@ export function ReaderPage({
   const [justCheckedIn, setJustCheckedIn] = useState(false);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo(0, 0);
     setJustCheckedIn(false);
     return () => {
       stop();
@@ -192,7 +192,7 @@ export function ReaderPage({
           <div className="space-y-5">
             {article.blocks.map((block) => {
               if (block.type === 'media') {
-                return <MediaCard key={block.id} block={block} />;
+                return <MediaCard key={block.id} block={block} showPinyin={settings.showPinyin} />;
               }
 
               if (block.type === 'subheading') {

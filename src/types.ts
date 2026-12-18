@@ -57,7 +57,7 @@ export interface MediaBlock {
   mediaKind: 'video_or_image' | 'image';
   imageUrl: string;
   videoUrl?: string;
-  caption?: string;
+  caption?: string | RichText;
 }
 
 export type ArticleBlock = ParagraphBlock | SubheadingBlock | MediaBlock;

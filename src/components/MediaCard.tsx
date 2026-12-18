@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { Sparkles, Pause } from 'lucide-react';
 import type { MediaBlock } from '../types';
+import { PinyinText } from './PinyinText';
 
 interface MediaCardProps {
   block: MediaBlock;
+  showPinyin?: boolean;
 }
 
-export function MediaCard({ block }: MediaCardProps) {
+export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
   const [videoAvailable, setVideoAvailable] = useState(false);
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -71,7 +73,7 @@ export function MediaCard({ block }: MediaCardProps) {
         ) : (
           <img
             src={block.imageUrl}
-            alt={block.caption || '故事插图'}
+            alt={typeof block.caption === 'string' ? block.caption : block.caption?.text || '故事插图'}
             loading="lazy"
             className="h-full w-full object-cover"
           />
@@ -99,8 +101,20 @@ export function MediaCard({ block }: MediaCardProps) {
       </div>
 
       {block.caption && (
-        <figcaption className="mt-2.5 text-center text-sm text-stone-500">
-          {block.caption}
+        <figcaption
+          className={`mt-2.5 text-center text-sm text-stone-500 ${
+            showPinyin && typeof block.caption !== 'string' ? 'leading-[2.4]' : 'leading-relaxed'
+          }`}
+        >
+          {typeof block.caption === 'string' ? (
+            block.caption
+          ) : (
+            <PinyinText
+              tokens={block.caption.tokens}
+              showPinyin={showPinyin}
+              rtClassName="text-[0.65em] text-stone-400"
+            />
+          )}
         </figcaption>
       )}
     </figure>
