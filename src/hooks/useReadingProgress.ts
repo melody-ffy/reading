@@ -6,7 +6,7 @@ const SETTINGS_KEY = 'winter_reading_reader_settings_v1';
 
 const DEFAULT_SETTINGS: ReaderSettings = {
   showPinyin: true,
-  fontSize: 'md',
+  fontSize: 'lg',
 };
 
 export function useReadingProgress() {
@@ -61,9 +61,7 @@ export function useReaderSettings() {
       const parsed = JSON.parse(raw);
       return {
         showPinyin: typeof parsed.showPinyin === 'boolean' ? parsed.showPinyin : true,
-        fontSize: (['sm', 'md', 'lg', 'xl'] as FontSizeKey[]).includes(parsed.fontSize)
-          ? parsed.fontSize
-          : 'md',
+        fontSize: parsed.fontSize === 'xl' ? 'xl' : 'lg',
       };
     } catch {
       return DEFAULT_SETTINGS;

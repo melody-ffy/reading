@@ -52,7 +52,7 @@ export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
     let timer: number | undefined;
     function schedule() {
       window.clearTimeout(timer);
-      if (visible && !document.hidden) timer = window.setTimeout(play, 2000);
+      if (visible && !document.hidden) timer = window.setTimeout(play, 1000);
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.5;

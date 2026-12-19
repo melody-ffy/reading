@@ -80,7 +80,7 @@ export interface ArticleData {
   questions: RichText[];
 }
 
-export type FontSizeKey = 'sm' | 'md' | 'lg' | 'xl';
+export type FontSizeKey = 'lg' | 'xl';
 
 export interface ReaderSettings {
   showPinyin: boolean;

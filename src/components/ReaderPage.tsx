@@ -25,21 +25,11 @@ interface ReaderPageProps {
 }
 
 const FONT_SIZE_OPTIONS: { key: FontSizeKey; label: string }[] = [
-  { key: 'sm', label: '标准' },
-  { key: 'md', label: '大字' },
   { key: 'lg', label: '超大' },
   { key: 'xl', label: '护眼+' },
 ];
 
 const BODY_TEXT_CLASSES: Record<FontSizeKey, { withPinyin: string; noPinyin: string }> = {
-  sm: {
-    withPinyin: 'text-[19px] leading-[2.75] tracking-[0.04em]',
-    noPinyin: 'text-[19px] leading-[1.95] tracking-[0.03em]',
-  },
-  md: {
-    withPinyin: 'text-[22px] leading-[2.8] tracking-[0.05em]',
-    noPinyin: 'text-[22px] leading-[2.0] tracking-[0.04em]',
-  },
   lg: {
     withPinyin: 'text-[26px] leading-[2.85] tracking-[0.05em]',
     noPinyin: 'text-[26px] leading-[2.05] tracking-[0.04em]',
