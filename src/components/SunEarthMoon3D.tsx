@@ -75,62 +75,297 @@ function createSunGlowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createEarthTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
+function createEarthTextures(): {
+  map: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+  cloudsMap: THREE.CanvasTexture;
+} {
+  const W = 1024;
+  const H = 512;
 
-  const ocean = ctx.createLinearGradient(0, 0, 0, 256);
-  ocean.addColorStop(0, '#38BDF8');
-  ocean.addColorStop(0.15, '#1D78D8');
-  ocean.addColorStop(0.5, '#135BB8');
-  ocean.addColorStop(0.85, '#1D78D8');
-  ocean.addColorStop(1, '#38BDF8');
-  ctx.fillStyle = ocean;
-  ctx.fillRect(0, 0, 512, 256);
+  // Deterministic pseudo-random helper so Earth looks consistent every load
+  let seed = 4219;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
 
-  const continents = [
-    { x: 110, y: 95, rx: 52, ry: 34, rot: -0.2 },
-    { x: 145, y: 165, rx: 28, ry: 44, rot: 0.25 },
-    { x: 270, y: 88, rx: 46, ry: 30, rot: 0.1 },
-    { x: 290, y: 150, rx: 34, ry: 42, rot: -0.15 },
-    { x: 375, y: 100, rx: 64, ry: 36, rot: 0.08 },
-    { x: 420, y: 175, rx: 28, ry: 22, rot: -0.2 },
+  // Convert (lon, lat) in degrees to equirectangular canvas (x, y)
+  const toXY = (lon: number, lat: number): [number, number] => [
+    ((lon + 180) / 360) * W,
+    ((90 - lat) / 180) * H,
   ];
-  for (const c of continents) {
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(c.rot);
-    ctx.fillStyle = '#34B368';
+
+  // Draw a polygon with subtle organic coastline subdivision
+  const traceCoast = (ctx: CanvasRenderingContext2D, pts: [number, number][]) => {
+    const detailed: [number, number][] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      detailed.push(a);
+      const midLon = (a[0] + b[0]) / 2 + (rand() - 0.5) * 3.2;
+      const midLat = (a[1] + b[1]) / 2 + (rand() - 0.5) * 2.4;
+      detailed.push([midLon, midLat]);
+    }
     ctx.beginPath();
-    ctx.ellipse(0, 0, c.rx, c.ry, 0, 0, Math.PI * 2);
+    detailed.forEach(([lon, lat], idx) => {
+      const [x, y] = toXY(lon, lat);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+  };
+
+  // Realistic simplified continent polygons [lon, lat]
+  const continents: [number, number][][] = [
+    // North America
+    [
+      [-168, 66], [-152, 71], [-125, 70], [-95, 68], [-80, 62], [-64, 60],
+      [-55, 50], [-66, 44], [-75, 36], [-81, 25], [-89, 21], [-84, 10],
+      [-78, 8], [-88, 14], [-97, 17], [-106, 22], [-114, 30], [-124, 40],
+      [-130, 52], [-148, 60], [-162, 58],
+    ],
+    // Greenland
+    [
+      [-52, 60], [-42, 62], [-22, 70], [-18, 81], [-44, 83], [-60, 77], [-55, 68],
+    ],
+    // South America
+    [
+      [-80, 10], [-72, 12], [-60, 8], [-48, 0], [-35, -6], [-38, -16],
+      [-44, -23], [-54, -34], [-64, -44], [-68, -55], [-74, -52], [-73, -38],
+      [-71, -18], [-81, -5],
+    ],
+    // Europe
+    [
+      [-9, 37], [3, 43], [-4, 48], [2, 51], [8, 55], [12, 58], [6, 62],
+      [18, 69], [30, 70], [42, 67], [58, 68], [60, 52], [44, 46], [30, 46],
+      [26, 40], [18, 40], [12, 44], [6, 43], [-2, 37],
+    ],
+    // UK & Ireland
+    [[-6, 50], [2, 51], [1, 58], [-6, 58]],
+    // Africa
+    [
+      [-17, 15], [-13, 28], [-5, 36], [10, 37], [25, 32], [33, 31],
+      [42, 12], [51, 11], [41, -2], [40, -15], [33, -26], [20, -35],
+      [14, -24], [10, -4], [4, 5], [-8, 5], [-16, 11],
+    ],
+    // Madagascar
+    [[44, -25], [49, -13], [50, -17], [47, -25]],
+    // Asia
+    [
+      [27, 41], [42, 42], [52, 46], [60, 52], [62, 68], [88, 73],
+      [120, 73], [155, 70], [174, 65], [162, 58], [142, 54], [135, 44],
+      [128, 36], [121, 31], [116, 22], [108, 16], [104, 2], [99, 8],
+      [92, 21], [85, 21], [78, 8], [70, 21], [60, 25], [52, 24],
+      [58, 18], [44, 13], [35, 29], [34, 36],
+    ],
+    // Japan
+    [[130, 32], [137, 35], [142, 43], [145, 44], [140, 37], [133, 34]],
+    // Indonesia / Borneo / New Guinea
+    [[96, 5], [105, -6], [118, -8], [118, -4], [106, -2], [100, 3]],
+    [[109, 2], [118, 5], [118, -3], [110, -3]],
+    [[131, -2], [149, -9], [147, -5], [136, -1]],
+    // Australia
+    [
+      [114, -22], [123, -16], [136, -12], [143, -11], [153, -26],
+      [150, -37], [138, -36], [128, -32], [115, -34], [113, -27],
+    ],
+    // New Zealand
+    [[167, -46], [174, -41], [178, -37], [173, -36], [169, -43]],
+    // Antarctica
+    [
+      [-180, -72], [-130, -74], [-80, -72], [-60, -64], [-40, -73],
+      [0, -70], [45, -68], [95, -67], [145, -68], [180, -73], [180, -90], [-180, -90],
+    ],
+  ];
+
+  // 1. Color Albedo Canvas
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = W;
+  colorCanvas.height = H;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  // Deep ocean gradient (richer dark blue near poles/deep basins, vibrant azure near equator)
+  const oceanGrad = ctx.createLinearGradient(0, 0, 0, H);
+  oceanGrad.addColorStop(0, '#0C356A');
+  oceanGrad.addColorStop(0.22, '#0E488A');
+  oceanGrad.addColorStop(0.5, '#125FA8');
+  oceanGrad.addColorStop(0.78, '#0E488A');
+  oceanGrad.addColorStop(1, '#0C356A');
+  ctx.fillStyle = oceanGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle deep ocean bathymetry variation
+  for (let i = 0; i < 120; i++) {
+    const x = rand() * W;
+    const y = rand() * H;
+    const r = 20 + rand() * 75;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, i % 2 === 0 ? 'rgba(8, 34, 74, 0.28)' : 'rgba(38, 132, 210, 0.16)');
+    g.addColorStop(1, 'rgba(14, 72, 138, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#6BD47E';
+  }
+
+  // 2. Roughness Canvas (Ocean = smooth 0.35 -> dark grey, Land = matte 0.88 -> light grey)
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = W;
+  roughCanvas.height = H;
+  const rctx = roughCanvas.getContext('2d')!;
+  rctx.fillStyle = '#585858';
+  rctx.fillRect(0, 0, W, H);
+
+  // Shallow turquoise coastal glow around continents
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (const poly of continents) {
+    traceCoast(ctx, poly);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.25)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Fill continents (clip to land to paint realistic biomes inside!)
+  ctx.save();
+  ctx.beginPath();
+  for (const poly of continents) {
+    const detailed: [number, number][] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      detailed.push(a);
+      detailed.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+    }
+    detailed.forEach(([lon, lat], idx) => {
+      const [x, y] = toXY(lon, lat);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+  }
+  // Base lush land gradient
+  const landGrad = ctx.createLinearGradient(0, 0, 0, H);
+  landGrad.addColorStop(0, '#E8F1F5');
+  landGrad.addColorStop(0.14, '#5A8D5E');
+  landGrad.addColorStop(0.32, '#3D8247');
+  landGrad.addColorStop(0.5, '#2B6E3A');
+  landGrad.addColorStop(0.7, '#4B8B4F');
+  landGrad.addColorStop(0.86, '#D9E8EE');
+  landGrad.addColorStop(1, '#F2F7FA');
+  ctx.fillStyle = landGrad;
+  ctx.fill();
+
+  // Also paint land as matte on roughness map
+  rctx.save();
+  rctx.beginPath();
+  for (const poly of continents) {
+    poly.forEach(([lon, lat], idx) => {
+      const [x, y] = toXY(lon, lat);
+      if (idx === 0) rctx.moveTo(x, y);
+      else rctx.lineTo(x, y);
+    });
+    rctx.closePath();
+  }
+  rctx.fillStyle = '#E2E2E2';
+  rctx.fill();
+  rctx.restore();
+
+  // Clip to land shapes to paint deserts, forests, mountain ranges, and snow
+  ctx.clip();
+
+  const paintBiome = (lon: number, lat: number, rxDeg: number, ryDeg: number, color: string) => {
+    const [cx, cy] = toXY(lon, lat);
+    const rx = (rxDeg / 360) * W;
+    const ry = (ryDeg / 180) * H;
+    const g = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.1, cx, cy, Math.max(rx, ry));
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
+    ctx.translate(-cx, -cy);
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.ellipse(-c.rx * 0.15, -c.ry * 0.15, c.rx * 0.55, c.ry * 0.5, 0, 0, Math.PI * 2);
+    ctx.arc(cx, cy, Math.max(rx, ry), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-  }
+  };
 
-  ctx.fillStyle = 'rgba(241, 248, 255, 0.9)';
-  ctx.fillRect(0, 0, 512, 16);
-  ctx.fillRect(0, 240, 512, 16);
+  // Golden desert belts (Sahara, Arabia, Central Asia/Gobi, Outback, SW North America)
+  paintBiome(12, 23, 28, 12, 'rgba(217, 185, 122, 0.92)');
+  paintBiome(46, 23, 14, 10, 'rgba(214, 179, 114, 0.9)');
+  paintBiome(88, 41, 24, 9, 'rgba(196, 171, 118, 0.78)');
+  paintBiome(134, -24, 18, 10, 'rgba(205, 148, 92, 0.85)');
+  paintBiome(-110, 33, 12, 8, 'rgba(198, 168, 112, 0.72)');
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-  for (let i = 0; i < 42; i++) {
-    const x = Math.random() * 512;
-    const y = 24 + Math.random() * 208;
-    const rx = 14 + Math.random() * 34;
-    const ry = 4 + Math.random() * 9;
+  // Deep tropical rainforests (Amazon, Congo, SE Asia)
+  paintBiome(-62, -5, 16, 12, 'rgba(22, 92, 46, 0.88)');
+  paintBiome(22, 0, 14, 10, 'rgba(24, 96, 48, 0.85)');
+  paintBiome(108, 8, 14, 12, 'rgba(28, 106, 54, 0.8)');
+
+  // Mountain ranges & snow (Himalayas, Andes, Rockies, Greenland ice)
+  paintBiome(84, 31, 14, 5, 'rgba(225, 228, 232, 0.65)');
+  paintBiome(-70, -24, 5, 24, 'rgba(150, 134, 108, 0.65)');
+  paintBiome(-114, 46, 7, 16, 'rgba(155, 145, 125, 0.55)');
+  paintBiome(-42, 72, 16, 12, 'rgba(242, 248, 252, 0.92)');
+
+  // Fine terrain texture speckles across all land
+  for (let i = 0; i < 650; i++) {
+    const x = rand() * W;
+    const y = rand() * H;
+    const r = 2 + rand() * 8;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(20,50,25,0.1)';
     ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, (Math.random() - 0.5) * 0.3, 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.restore();
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  // 3. Separate Translucent 3D Clouds Canvas
+  const cloudCanvas = document.createElement('canvas');
+  cloudCanvas.width = W;
+  cloudCanvas.height = H;
+  const cctx = cloudCanvas.getContext('2d')!;
+  cctx.clearRect(0, 0, W, H);
+
+  // Swirling atmospheric cloud bands & soft cumulus clusters
+  for (let i = 0; i < 150; i++) {
+    const x = rand() * W;
+    const y = 30 + rand() * (H - 60);
+    const rx = 18 + rand() * 68;
+    const ry = 5 + rand() * 16;
+    const rot = (rand() - 0.5) * 0.45;
+    cctx.save();
+    cctx.translate(x, y);
+    cctx.rotate(rot);
+    const g = cctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+    g.addColorStop(0, `rgba(255, 255, 255, ${0.42 + rand() * 0.35})`);
+    g.addColorStop(0.55, 'rgba(245, 250, 255, 0.22)');
+    g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    cctx.fillStyle = g;
+    cctx.scale(1, ry / rx);
+    cctx.beginPath();
+    cctx.arc(0, 0, rx, 0, Math.PI * 2);
+    cctx.fill();
+    cctx.restore();
+  }
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  const cloudsMap = new THREE.CanvasTexture(cloudCanvas);
+  cloudsMap.colorSpace = THREE.SRGBColorSpace;
+
+  return { map, roughnessMap, cloudsMap };
 }
 
 function createMoonTexture(): THREE.CanvasTexture {
@@ -358,16 +593,45 @@ export function SunEarthMoon3D() {
     const earthSystem = new THREE.Group();
     scene.add(earthSystem);
 
-    const earthTex = createEarthTexture();
-    const earthGeo = new THREE.SphereGeometry(0.95, 36, 36);
+    const { map: earthTex, roughnessMap: earthRoughTex, cloudsMap: earthCloudsTex } =
+      createEarthTextures();
+    const earthGeo = new THREE.SphereGeometry(0.95, 48, 48);
     const earthMat = new THREE.MeshStandardMaterial({
       map: earthTex,
-      roughness: 0.72,
-      metalness: 0.05,
+      roughnessMap: earthRoughTex,
+      roughness: 1.0,
+      metalness: 0.06,
     });
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
     earthMesh.rotation.z = THREE.MathUtils.degToRad(23.4);
     earthSystem.add(earthMesh);
+
+    // Separate rotating 3D cloud sphere
+    const cloudsGeo = new THREE.SphereGeometry(0.975, 44, 44);
+    const cloudsMat = new THREE.MeshStandardMaterial({
+      map: earthCloudsTex,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      roughness: 0.9,
+      metalness: 0.0,
+    });
+    const earthCloudsMesh = new THREE.Mesh(cloudsGeo, cloudsMat);
+    earthCloudsMesh.rotation.z = THREE.MathUtils.degToRad(23.4);
+    earthSystem.add(earthCloudsMesh);
+
+    // Soft blue atmospheric halo around Earth
+    const atmoGeo = new THREE.SphereGeometry(1.03, 36, 36);
+    const atmoMat = new THREE.MeshBasicMaterial({
+      color: '#60A5FA',
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const earthAtmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
+    earthSystem.add(earthAtmoMesh);
 
     // Larger invisible hit sphere around Earth for easy 7-year-old finger taps
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -492,6 +756,7 @@ export function SunEarthMoon3D() {
 
       earthSystem.position.set(newEarthX, 0, newEarthZ);
       earthMesh.rotation.y += dt * 1.1 * mult;
+      earthCloudsMesh.rotation.y += dt * 1.32 * mult;
 
       moonMesh.position.set(
         Math.cos(moonAngle) * MOON_ORBIT_R,
@@ -610,6 +875,12 @@ export function SunEarthMoon3D() {
       earthGeo.dispose();
       earthMat.dispose();
       earthTex.dispose();
+      earthRoughTex.dispose();
+      cloudsGeo.dispose();
+      cloudsMat.dispose();
+      earthCloudsTex.dispose();
+      atmoGeo.dispose();
+      atmoMat.dispose();
       earthHitGeo.dispose();
       moonGeo.dispose();
       moonMat.dispose();
