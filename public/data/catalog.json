@@ -223,10 +223,14 @@
       "title": "小丑鱼为什么不怕有毒的海葵？",
       "summary": "海洋里最经典的“好邻居互助协议”",
       "badgeIcon": "🐠",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-16/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-16.json",
+      "badge": {
+        "icon": "🐠",
+        "name": "珊瑚礁好友"
+      }
     },
     {
       "day": 17,
@@ -235,10 +239,14 @@
       "title": "三角龙的大头盾有什么秘密？",
       "summary": "草食恐龙里的重量级“盾牌战士”",
       "badgeIcon": "🛡️",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-17/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-17.json",
+      "badge": {
+        "icon": "🛡️",
+        "name": "盾牌恐龙迷"
+      }
     },
     {
       "day": 18,
@@ -247,10 +255,14 @@
       "title": "指南针为什么总是指向南北？",
       "summary": "原来我们脚下的地球，本身就是一块超级大磁铁",
       "badgeIcon": "🧭",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-18/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-18.json",
+      "badge": {
+        "icon": "🧭",
+        "name": "小小领航员"
+      }
     },
     {
       "day": 19,
@@ -259,10 +271,14 @@
       "title": "为什么电影院的爆米花那么香？",
       "summary": "气味、声音和氛围是怎么影响我们做决定的",
       "badgeIcon": "🍿",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-19/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-19.json",
+      "badge": {
+        "icon": "🍿",
+        "name": "生活小观察家"
+      }
     },
     {
       "day": 20,
@@ -271,10 +287,14 @@
       "title": "海獭睡觉时为什么要手拉手？",
       "summary": "怕被海浪冲散的海洋小可爱，还会用石头敲贝壳",
       "badgeIcon": "🦦",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-20/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-20.json",
+      "badge": {
+        "icon": "🦦",
+        "name": "海獭小守护者"
+      }
     },
     {
       "day": 21,
@@ -283,10 +303,14 @@
       "title": "地铁是怎么在地下挖出长长隧道的？",
       "summary": "认识地下超级巨无霸——盾构机",
       "badgeIcon": "🚇",
-      "status": "coming_soon",
-      "coverImage": null,
-      "hasVideo": false,
-      "dataFile": null
+      "status": "ready",
+      "coverImage": "/media/day-21/cover.jpg",
+      "hasVideo": true,
+      "dataFile": "/data/articles/day-21.json",
+      "badge": {
+        "icon": "🚇",
+        "name": "小小工程师"
+      }
     },
     {
       "day": 22,
