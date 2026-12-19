@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { OctopusScene } from './OctopusScene';
 import type { MediaBlock } from '../types';
 import { PinyinText } from './PinyinText';
 
@@ -13,10 +12,29 @@ export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
   const video = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState<'waiting'|'playing'|'ended'|'failed'>('waiting');
-  const animated = block.imageUrl === '/media/day-01/scene-03.jpg';
   const movie = block.mediaKind === 'video_or_image' && !!block.videoUrl;
-  const parcel = block.imageUrl.startsWith('/media/day-05/');
-  const playable = (animated || movie || parcel) && phase !== 'failed';
+  const gif = block.gifUrl;
+  const [gifUrl, setGifUrl] = useState('');
+  useEffect(() => {
+    if (!gif || phase !== 'playing') return;
+    const controller = new AbortController();
+    let url = '';
+    fetch(gif, {signal: controller.signal}).then(r => {
+      if (!r.ok) throw Error('GIF unavailable');
+      return r.blob();
+    }).then(blob => {
+      if (!controller.signal.aborted) {
+        url = URL.createObjectURL(blob);
+        setGifUrl(url);
+      }
+    }).catch(() => { if (!controller.signal.aborted) setPhase('ended'); });
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+      setGifUrl('');
+    };
+  }, [gif, phase]);
+  const playable = (movie || !!gif) && phase !== 'failed';
   const label = typeof block.caption === 'string' ? block.caption : block.caption?.text || '故事插图';
   const finish = useCallback(() => setPhase('ended'), []);
   const play = useCallback(() => {
@@ -49,11 +67,13 @@ export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
     };
   }, [loaded, playable, phase, play]);
 
+
+
   useEffect(() => {
-    if (!parcel || phase !== 'playing') return;
-    const timer = window.setTimeout(finish, 5000);
+    if (!gifUrl) return;
+    const timer = window.setTimeout(finish, 3000);
     return () => window.clearTimeout(timer);
-  }, [parcel, phase, finish]);
+  }, [gifUrl, finish]);
 
   const replay = playable && phase === 'ended';
   return (
@@ -61,9 +81,8 @@ export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
       <div className="relative overflow-hidden rounded-3xl bg-amber-100/60 shadow-sm ring-1 ring-amber-900/10 aspect-video">
         <img ref={image} src={block.imageUrl} alt={label} loading="lazy"
           onLoad={() => setLoaded(true)} className="h-full w-full object-cover" />
-        {parcel && phase === 'playing' && (
-          <img className="absolute inset-0 h-full w-full object-cover" alt=""
-            src={block.imageUrl.replace('.svg','-play.svg')} />
+        {gifUrl && phase === 'playing' && (
+          <img src={gifUrl} alt="" onError={finish} className="absolute inset-0 h-full w-full object-cover" />
         )}
         {movie && block.videoUrl && (
           <video ref={video} src={block.videoUrl} muted playsInline preload="metadata"
@@ -71,8 +90,6 @@ export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
             className="absolute inset-0 h-full w-full object-cover"
             style={{opacity: phase === 'playing' ? 1 : 0}} poster={block.imageUrl} />
         )}
-        {animated && phase === 'playing' && image.current &&
-          <OctopusScene img={image.current} onEnd={finish} />}
         {replay && <button type="button" aria-label={'重播：' + label} onClick={play}
           className="absolute inset-0 w-full h-full cursor-pointer bg-transparent" />}
       </div>

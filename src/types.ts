@@ -54,7 +54,8 @@ export interface SubheadingBlock {
 export interface MediaBlock {
   id: string;
   type: 'media';
-  mediaKind: 'video_or_image' | 'image';
+  mediaKind: 'video_or_image' | 'image' | 'gif_or_image';
+  gifUrl?: string;
   imageUrl: string;
   videoUrl?: string;
   caption?: string | RichText;

@@ -86,8 +86,8 @@
       "summary": "追踪一个小包裹从仓库到家门口的奇幻旅程",
       "badgeIcon": "📦",
       "status": "ready",
-      "coverImage": "/media/day-05/1.svg",
-      "hasVideo": false,
+      "coverImage": "/media/day-05/cover-still.gif",
+      "hasVideo": true,
       "dataFile": "/data/articles/day-05.json"
     },
     {
@@ -97,10 +97,10 @@
       "title": "深海里的“自带手电筒”居民",
       "summary": "在漆黑的海底，为什么很多鱼自己会发光？",
       "badgeIcon": "🔦",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-06/cover.jpeg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-06.json"
     },
     {
       "day": 7,
