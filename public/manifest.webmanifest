@@ -1,7 +1,7 @@
 {
-  "name": "七岁寒假 30 天奇妙阅读计划",
-  "short_name": "寒假阅读",
-  "description": "给 7 岁孩子的寒假 30 天中文科普阅读与亲子思考 PWA",
+  "name": "Kid's Daily Reading",
+  "short_name": "Daily Reading",
+  "description": "孩子每天的中文科普阅读与亲子思考 PWA",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF6EE",

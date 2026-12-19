@@ -1,15 +1,38 @@
 import { useState, useMemo } from 'react';
-import { Award, CheckCircle2, Lock, Film, BookOpen } from 'lucide-react';
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  Film,
+} from 'lucide-react';
 import type { CatalogData, CatalogDay, Category } from '../types';
+import { getLocalDateKey } from '../hooks/useReadingProgress';
 
 interface HomePageProps {
   catalog: CatalogData;
   completedDays: string[];
+  checkInDates: string[];
   onSelectDay: (day: CatalogDay) => void;
 }
 
-export function HomePage({ catalog, completedDays, onSelectDay }: HomePageProps) {
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+export function HomePage({
+  catalog,
+  completedDays,
+  checkInDates,
+  onSelectDay,
+}: HomePageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  const today = useMemo(() => new Date(), []);
+  const todayKey = useMemo(() => getLocalDateKey(today), [today]);
+  const [viewYear, setViewYear] = useState(() => today.getFullYear());
+  const [viewMonth, setViewMonth] = useState(() => today.getMonth()); // 0-11
+
+  const checkInSet = useMemo(() => new Set(checkInDates), [checkInDates]);
 
   const categoryMap = useMemo(() => {
     const map = new Map<string, Category>();
@@ -22,74 +45,160 @@ export function HomePage({ catalog, completedDays, onSelectDay }: HomePageProps)
     return catalog.days.filter((d) => d.categoryId === selectedCategory);
   }, [catalog.days, selectedCategory]);
 
-  const totalDays = catalog.days.length;
-  const completedCount = completedDays.length;
-  const progressPercent = totalDays > 0 ? Math.round((completedCount / totalDays) * 100) : 0;
+  // Build real calendar cells for viewYear / viewMonth
+  const calendarCells = useMemo(() => {
+    const firstDayWeekday = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const cells: { day: number | null; dateKey: string | null }[] = [];
+    for (let i = 0; i < firstDayWeekday; i++) {
+      cells.push({ day: null, dateKey: null });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const m = String(viewMonth + 1).padStart(2, '0');
+      const dayStr = String(d).padStart(2, '0');
+      cells.push({ day: d, dateKey: `${viewYear}-${m}-${dayStr}` });
+    }
+    return cells;
+  }, [viewYear, viewMonth]);
+
+  const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+  const monthCheckInCount = useMemo(
+    () => checkInDates.filter((d) => d.startsWith(monthPrefix)).length,
+    [checkInDates, monthPrefix]
+  );
+
+  const isViewingCurrentMonth =
+    viewYear === today.getFullYear() && viewMonth === today.getMonth();
+
+  const handlePrevMonth = () => {
+    if (viewMonth === 0) {
+      setViewYear((y) => y - 1);
+      setViewMonth(11);
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (viewMonth === 11) {
+      setViewYear((y) => y + 1);
+      setViewMonth(0);
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+  };
+
+  const handleJumpToday = () => {
+    setViewYear(today.getFullYear());
+    setViewMonth(today.getMonth());
+  };
 
   return (
     <div className="min-h-screen pb-14">
-      {/* Top Hero & Progress Banner */}
+      {/* Top Hero & Real Calendar Check-in Banner */}
       <header className="bg-gradient-to-b from-[#FFF6E5] to-[#FAF6EE] border-b border-amber-200/70">
         <div className="mx-auto max-w-6xl px-4 pt-7 pb-6 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-amber-100/90 px-3.5 py-1 text-xs font-semibold text-amber-900 mb-2.5">
-                <BookOpen className="h-3.5 w-3.5 text-amber-600" />
-                <span>{catalog.targetAge} 岁专属 · 护眼绘本阅读</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#2C2A25]">
-                {catalog.title}
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-[#2C2A25]">
+                Kid&apos;s Daily Reading
               </h1>
-              <p className="mt-1.5 text-sm sm:text-base text-stone-600">
+              <p className="mt-2 text-sm sm:text-base text-stone-600">
                 {catalog.subtitle}
               </p>
             </div>
 
-            {/* 30-day Badge Progress Card */}
-            <div className="w-full md:w-80 rounded-3xl bg-[#FFFDF9] p-4 shadow-sm ring-1 ring-amber-900/10">
-              <div className="flex items-center justify-between">
+            {/* Real Monthly Check-in Calendar Card */}
+            <div className="w-full md:w-[340px] rounded-3xl bg-[#FFFDF9] p-4 shadow-sm ring-1 ring-amber-900/10">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
-                    <Award className="h-5 w-5" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+                    <CalendarDays className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-medium text-stone-500">寒假打卡徽章进度</div>
-                    <div className="text-base font-bold text-[#2C2A25]">
-                      已点亮 <span className="text-amber-600">{completedCount}</span> / {totalDays} 天
+                    <div className="text-xs font-bold text-[#2C2A25]">阅读打卡日历</div>
+                    <div className="text-[11px] text-stone-500">
+                      本月 <span className="font-bold text-amber-600">{monthCheckInCount}</span> 天 · 已读{' '}
+                      <span className="font-bold text-emerald-600">{completedDays.length}</span> 篇
                     </div>
                   </div>
                 </div>
-                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
-                  {progressPercent}%
-                </span>
-              </div>
 
-              {/* Progress bar */}
-              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-amber-100">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-
-              {/* Mini 30-day badge dots */}
-              <div className="mt-3 flex flex-wrap gap-1">
-                {catalog.days.map((d) => {
-                  const done = completedDays.includes(d.id);
-                  return (
-                    <span
-                      key={d.id}
-                      title={`第 ${d.day} 天：${d.title}`}
-                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] transition-all ${
-                        done
-                          ? 'bg-amber-400/25 ring-1 ring-amber-500 scale-105'
-                          : d.status === 'ready'
-                          ? 'bg-stone-100 text-stone-400'
-                          : 'bg-stone-100/60 opacity-45'
-                      }`}
+                {/* Month Switcher */}
+                <div className="flex items-center gap-1">
+                  {!isViewingCurrentMonth && (
+                    <button
+                      type="button"
+                      onClick={handleJumpToday}
+                      className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-100 cursor-pointer"
                     >
-                      {done ? d.badgeIcon : d.day}
-                    </span>
+                      今
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handlePrevMonth}
+                    aria-label="上个月"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-stone-500 hover:bg-amber-50 hover:text-stone-800 cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="min-w-[74px] text-center text-xs font-bold text-[#2C2A25]">
+                    {viewYear}年{viewMonth + 1}月
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleNextMonth}
+                    aria-label="下个月"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-stone-500 hover:bg-amber-50 hover:text-stone-800 cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Weekday Headers */}
+              <div className="mt-3 grid grid-cols-7 text-center text-[11px] font-semibold text-stone-400">
+                {WEEKDAYS.map((w) => (
+                  <div key={w} className="py-0.5">
+                    {w}
+                  </div>
+                ))}
+              </div>
+
+              {/* Calendar Date Cells */}
+              <div className="mt-1 grid grid-cols-7 gap-y-1 text-center">
+                {calendarCells.map((cell, idx) => {
+                  if (!cell.day || !cell.dateKey) {
+                    return <div key={`empty-${idx}`} className="h-7" />;
+                  }
+                  const checked = checkInSet.has(cell.dateKey);
+                  const isToday = cell.dateKey === todayKey;
+
+                  return (
+                    <div key={cell.dateKey} className="flex items-center justify-center">
+                      <span
+                        title={
+                          checked
+                            ? `${cell.dateKey} 已打卡`
+                            : isToday
+                            ? `${cell.dateKey}（今天）`
+                            : cell.dateKey
+                        }
+                        className={`relative flex h-7 w-7 items-center justify-center rounded-full text-xs transition-all ${
+                          checked
+                            ? 'bg-gradient-to-br from-amber-400 to-orange-500 font-bold text-white shadow-xs'
+                            : isToday
+                            ? 'bg-amber-50 font-extrabold text-amber-800 ring-2 ring-amber-400'
+                            : 'text-stone-600'
+                        }`}
+                      >
+                        {cell.day}
+                        {checked && (
+                          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-1 ring-white" />
+                        )}
+                      </span>
+                    </div>
                   );
                 })}
               </div>
@@ -136,7 +245,7 @@ export function HomePage({ catalog, completedDays, onSelectDay }: HomePageProps)
         </div>
       </header>
 
-      {/* 30-Day Reading Map / Card Wall */}
+      {/* Reading Map / Card Wall (unlimited entries) */}
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-5">
           {filteredDays.map((day) => {
@@ -181,9 +290,9 @@ export function HomePage({ catalog, completedDays, onSelectDay }: HomePageProps)
                     </div>
                   )}
 
-                  {/* Day Number Pill */}
+                  {/* Story Number Pill */}
                   <div className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                    第 {day.day} 天
+                    第 {day.day} 篇
                   </div>
 
                   {/* Completed Badge Stamp */}

@@ -11,7 +11,7 @@ export default function App() {
   const [activeArticle, setActiveArticle] = useState<ArticleData | null>(null);
   const [loadingArticle, setLoadingArticle] = useState(false);
 
-  const { completedDays, markCompleted, isCompleted } = useReadingProgress();
+  const { completedDays, checkInDates, markCompleted, isCompleted } = useReadingProgress();
   const { settings, togglePinyin, setFontSize } = useReaderSettings();
 
   // Load 30-day catalog
@@ -115,6 +115,7 @@ export default function App() {
     <HomePage
       catalog={catalog}
       completedDays={completedDays}
+      checkInDates={checkInDates}
       onSelectDay={openDay}
     />
   );

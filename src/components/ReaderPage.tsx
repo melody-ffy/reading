@@ -136,7 +136,7 @@ export function ReaderPage({
           {/* Meta Badges */}
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">
-              第 {article.day} 天
+              第 {article.day} 篇
             </span>
             <span className="rounded-full bg-sky-100/80 px-3 py-1 text-sky-800">
               {article.badge.icon} {article.categoryName}
@@ -357,7 +357,7 @@ export function ReaderPage({
                 已点亮「{article.badge.name}」徽章
               </h4>
               <p className="mt-1 text-sm text-stone-500">
-                太棒啦！你已经完成了第 {article.day} 天的奇妙阅读探险。
+                太棒啦！你又完成了一篇奇妙阅读探险。
               </p>
               <button
                 type="button"
@@ -368,7 +368,7 @@ export function ReaderPage({
                 className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#2C2A25] px-6 py-3 text-base font-bold text-white shadow-sm transition hover:bg-stone-800 active:scale-95 cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" />
-                <span>返回 30 天阅读地图</span>
+                <span>返回阅读地图</span>
               </button>
             </div>
           ) : (

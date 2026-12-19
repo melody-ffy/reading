@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { FontSizeKey, ReaderSettings } from '../types';
 
 const PROGRESS_KEY = 'winter_reading_completed_days_v1';
+const CHECKIN_DATES_KEY = 'reading_checkin_dates_v1';
 const SETTINGS_KEY = 'winter_reading_reader_settings_v1';
 
 const DEFAULT_SETTINGS: ReaderSettings = {
@@ -9,10 +10,28 @@ const DEFAULT_SETTINGS: ReaderSettings = {
   fontSize: 'lg',
 };
 
+export function getLocalDateKey(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function useReadingProgress() {
   const [completedDays, setCompletedDays] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [checkInDates, setCheckInDates] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(CHECKIN_DATES_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
@@ -29,8 +48,18 @@ export function useReadingProgress() {
     }
   }, [completedDays]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHECKIN_DATES_KEY, JSON.stringify(checkInDates));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, [checkInDates]);
+
   const markCompleted = useCallback((dayId: string) => {
     setCompletedDays((prev) => (prev.includes(dayId) ? prev : [...prev, dayId]));
+    const todayKey = getLocalDateKey();
+    setCheckInDates((prev) => (prev.includes(todayKey) ? prev : [...prev, todayKey]));
   }, []);
 
   const toggleCompleted = useCallback((dayId: string) => {
@@ -47,6 +76,7 @@ export function useReadingProgress() {
   return {
     completedDays,
     completedCount: completedDays.length,
+    checkInDates,
     markCompleted,
     toggleCompleted,
     isCompleted,
