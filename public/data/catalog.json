@@ -115,10 +115,10 @@
       "title": "恐龙真的全灭绝了吗？看看窗外的小鸟！",
       "summary": "原来每天在树上唱歌的麻雀，竟然是恐龙的后代",
       "badgeIcon": "🐦",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-07/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-07.json"
     },
     {
       "day": 8,
@@ -127,10 +127,10 @@
       "title": "冬天的窗户上为什么会开“冰花”？",
       "summary": "水蒸气在冷玻璃上悄悄画出的天然冰雪画",
       "badgeIcon": "❄️",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-08/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-08.json"
     },
     {
       "day": 9,
@@ -139,10 +139,10 @@
       "title": "为什么不同国家的红绿灯长得不一样？",
       "summary": "斑马线旁的小绿人，藏着哪些有趣的城市故事",
       "badgeIcon": "🚦",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-09/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-09.json"
     },
     {
       "day": 10,
@@ -151,10 +151,10 @@
       "title": "蓝鲸的一口能装下多少只小虾？",
       "summary": "地球上最大的动物，竟然专吃海里的小不点",
       "badgeIcon": "🐋",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-10/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-10.json"
     },
     {
       "day": 11,
@@ -171,50 +171,50 @@
     {
       "day": 12,
       "id": "day-12",
-      "categoryId": "society",
-      "title": "钱是怎么从贝壳变成手机扫一扫的？",
-      "summary": "从以物换物到二维码，人类交易方式的进化史",
-      "badgeIcon": "💰",
-      "status": "coming_soon",
-      "coverImage": null,
+      "categoryId": "space",
+      "title": "阳光从太阳跑到地球，需要花多长时间？",
+      "summary": "原来我们现在晒到的温暖阳光，其实是八分钟前出发的！",
+      "badgeIcon": "☀️",
+      "status": "ready",
+      "coverImage": "/media/day-12/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-12.json"
     },
     {
       "day": 13,
       "id": "day-13",
-      "categoryId": "dino",
-      "title": "剑龙背上的大骨板是武器还是空调？",
-      "summary": "像一排大风筝一样的背板，藏着恐龙的降温秘诀",
-      "badgeIcon": "🦕",
-      "status": "coming_soon",
-      "coverImage": null,
+      "categoryId": "space",
+      "title": "土星的漂亮大光环，到底是用什么做的？",
+      "summary": "远远看像一条闪亮的丝带，走近一看竟然全是太空冰块！",
+      "badgeIcon": "🪐",
+      "status": "ready",
+      "coverImage": "/media/day-13/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-13.json"
     },
     {
       "day": 14,
       "id": "day-14",
-      "categoryId": "science",
-      "title": "火山喷发后，为什么附近反而能种出好庄稼？",
-      "summary": "可怕的火山灰，竟然是大自然送给土地的肥料",
-      "badgeIcon": "🌋",
-      "status": "coming_soon",
-      "coverImage": null,
+      "categoryId": "space",
+      "title": "宇航员在太空站里是怎么睡觉和吃饭的？",
+      "summary": "在飘来飘去的太空里，睡觉要钻睡袋，喝水还要追着水球跑！",
+      "badgeIcon": "🧑‍🚀",
+      "status": "ready",
+      "coverImage": "/media/day-14/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-14.json"
     },
     {
       "day": 15,
       "id": "day-15",
-      "categoryId": "society",
-      "title": "为什么游乐园排队总让人觉得没那么久？",
-      "summary": "绕来绕去的护栏和沿途小布景里的心理魔法",
-      "badgeIcon": "🎡",
-      "status": "coming_soon",
-      "coverImage": null,
+      "categoryId": "space",
+      "title": "流星真的是天上掉下来的星星吗？",
+      "summary": "划过夜空的闪亮尾巴，其实是宇宙小尘埃和空气擦出的火花",
+      "badgeIcon": "☄️",
+      "status": "ready",
+      "coverImage": "/media/day-15/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-15.json"
     },
     {
       "day": 16,
