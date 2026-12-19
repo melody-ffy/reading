@@ -27,6 +27,12 @@
       "name": "地理与生活科学",
       "color": "#8B5CF6",
       "icon": "🌍"
+    },
+    {
+      "id": "space",
+      "name": "宇宙与天文",
+      "color": "#6366F1",
+      "icon": "🪐"
     }
   ],
   "days": [
@@ -153,14 +159,14 @@
     {
       "day": 11,
       "id": "day-11",
-      "categoryId": "science",
-      "title": "为什么海边会有涨潮和退潮？",
-      "summary": "月亮在天上轻轻一拉，整片大海就跟着动起来",
-      "badgeIcon": "🌊",
-      "status": "coming_soon",
-      "coverImage": null,
+      "categoryId": "space",
+      "title": "月亮为什么每天长得不一样？",
+      "summary": "有时像弯弯的小船，有时像大圆盘，月亮到底藏起了哪一半？",
+      "badgeIcon": "🌙",
+      "status": "ready",
+      "coverImage": "/media/day-11/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-11.json"
     },
     {
       "day": 12,

@@ -54,9 +54,10 @@ export interface SubheadingBlock {
 export interface MediaBlock {
   id: string;
   type: 'media';
-  mediaKind: 'video_or_image' | 'image' | 'gif_or_image';
+  mediaKind: 'video_or_image' | 'image' | 'gif_or_image' | 'interactive_3d';
+  widgetName?: 'SunEarthMoon3D' | string;
   gifUrl?: string;
-  imageUrl: string;
+  imageUrl?: string;
   videoUrl?: string;
   caption?: string | RichText;
 }
