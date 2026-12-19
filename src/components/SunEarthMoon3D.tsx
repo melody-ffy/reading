@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Play, Pause, Eye, Orbit, Tag, RotateCcw } from 'lucide-react';
+import {
+  Play,
+  Pause,
+  Eye,
+  Orbit,
+  Tag,
+  RotateCcw,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
 
 type CameraMode = 'overview' | 'moon_phase';
 
@@ -32,7 +41,6 @@ function createSunTexture(): THREE.CanvasTexture {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 256);
 
-  // Warm solar granulation patches
   for (let i = 0; i < 240; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 256;
@@ -73,7 +81,6 @@ function createEarthTexture(): THREE.CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext('2d')!;
 
-  // Deep vivid ocean
   const ocean = ctx.createLinearGradient(0, 0, 0, 256);
   ocean.addColorStop(0, '#38BDF8');
   ocean.addColorStop(0.15, '#1D78D8');
@@ -83,7 +90,6 @@ function createEarthTexture(): THREE.CanvasTexture {
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, 512, 256);
 
-  // Stylized green/warm-green continents
   const continents = [
     { x: 110, y: 95, rx: 52, ry: 34, rot: -0.2 },
     { x: 145, y: 165, rx: 28, ry: 44, rot: 0.25 },
@@ -100,7 +106,6 @@ function createEarthTexture(): THREE.CanvasTexture {
     ctx.beginPath();
     ctx.ellipse(0, 0, c.rx, c.ry, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Subtle lighter land highlight
     ctx.fillStyle = '#6BD47E';
     ctx.beginPath();
     ctx.ellipse(-c.rx * 0.15, -c.ry * 0.15, c.rx * 0.55, c.ry * 0.5, 0, 0, Math.PI * 2);
@@ -108,12 +113,10 @@ function createEarthTexture(): THREE.CanvasTexture {
     ctx.restore();
   }
 
-  // Polar ice caps
   ctx.fillStyle = 'rgba(241, 248, 255, 0.9)';
   ctx.fillRect(0, 0, 512, 16);
   ctx.fillRect(0, 240, 512, 16);
 
-  // Soft white cloud wisps
   ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
   for (let i = 0; i < 42; i++) {
     const x = Math.random() * 512;
@@ -139,7 +142,6 @@ function createMoonTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#D8DCE2';
   ctx.fillRect(0, 0, 512, 256);
 
-  // Soft lunar maria (darker plains)
   for (let i = 0; i < 18; i++) {
     const x = Math.random() * 512;
     const y = 25 + Math.random() * 206;
@@ -153,22 +155,18 @@ function createMoonTexture(): THREE.CanvasTexture {
     ctx.fill();
   }
 
-  // Craters with rim + inner shadow
   for (let i = 0; i < 85; i++) {
     const x = Math.random() * 512;
     const y = 16 + Math.random() * 224;
     const r = 3 + Math.random() * 14;
-    // Outer bright rim
     ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
     ctx.beginPath();
     ctx.arc(x, y, r + 1.2, 0, Math.PI * 2);
     ctx.fill();
-    // Crater bowl
     ctx.fillStyle = 'rgba(155, 163, 175, 0.72)';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    // Inner crescent highlight
     ctx.fillStyle = 'rgba(220, 225, 232, 0.55)';
     ctx.beginPath();
     ctx.arc(x + r * 0.22, y + r * 0.22, r * 0.75, 0, Math.PI * 2);
@@ -181,9 +179,6 @@ function createMoonTexture(): THREE.CanvasTexture {
 }
 
 function getMoonPhaseLabel(earthAngle: number, moonRelAngle: number): { icon: string; name: string } {
-  // Vector from Earth to Sun has angle (earthAngle + PI)
-  // Moon relative to Earth has angle moonRelAngle
-  // Phase angle = 0 at New Moon (Moon between Earth and Sun), PI at Full Moon (opposite Sun)
   const sunDirFromEarth = earthAngle + Math.PI;
   let phase = (moonRelAngle - sunDirFromEarth) % (Math.PI * 2);
   if (phase < 0) phase += Math.PI * 2;
@@ -205,6 +200,7 @@ export function SunEarthMoon3D() {
   const [speed, setSpeed] = useState(1.0);
   const [cameraMode, setCameraMode] = useState<CameraMode>('overview');
   const [showLabels, setShowLabels] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [moonPhase, setMoonPhase] = useState<{ icon: string; name: string }>({ icon: '🌔', name: '盈凸月' });
   const [labels, setLabels] = useState<LabelsState>({
     sun: { x: 50, y: 50, visible: false },
@@ -212,7 +208,6 @@ export function SunEarthMoon3D() {
     moon: { x: 50, y: 50, visible: false },
   });
 
-  // Mutable refs for animation loop so React state changes don't recreate WebGL context
   const isPlayingRef = useRef(isPlaying);
   const speedRef = useRef(speed);
   const cameraModeRef = useRef<CameraMode>(cameraMode);
@@ -235,11 +230,25 @@ export function SunEarthMoon3D() {
     showLabelsRef.current = showLabels;
   }, [showLabels]);
 
+  // Lock page scroll and allow Escape key to exit fullscreen
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullscreen]);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    // Scene setup
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#060B1A');
 
@@ -256,16 +265,22 @@ export function SunEarthMoon3D() {
     renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
-    // Controls: touch-friendly rotate & pinch-zoom, pan disabled so kids don't lose the scene
+    // Controls: 1-finger rotate, 2-finger pinch-zoom + pan (with soft boundary clamping)
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.enablePan = false;
-    controls.minDistance = 4.2;
+    controls.enablePan = true;
+    controls.screenSpacePanning = true;
+    controls.panSpeed = 0.85;
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    };
+    controls.minDistance = 2.6;
     controls.maxDistance = 42;
     controls.target.set(0, 0, 0);
 
-    // Deep starry background
+    // Starfield
     const starCount = 1100;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
@@ -300,20 +315,19 @@ export function SunEarthMoon3D() {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Low ambient light so shadowed side of Moon is clearly dark yet faintly distinguishable
     const ambientLight = new THREE.AmbientLight('#8CA4D4', 0.14);
     scene.add(ambientLight);
 
-    // Real Sun PointLight at center (decay = 0 for crisp educational lighting across orbital distance)
     const sunLight = new THREE.PointLight('#FFF6DD', 3.1, 0, 0);
     sunLight.position.set(0, 0, 0);
     scene.add(sunLight);
 
-    // Sun mesh + warm corona glow
+    // Sun + warm glow + generous tap hitbox
     const sunTex = createSunTexture();
     const sunGeo = new THREE.SphereGeometry(2.15, 40, 40);
     const sunMat = new THREE.MeshBasicMaterial({ map: sunTex });
     const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+    sunMesh.userData = { focusTarget: 'overview' };
     scene.add(sunMesh);
 
     const glowTex = createSunGlowTexture();
@@ -340,11 +354,10 @@ export function SunEarthMoon3D() {
     const earthOrbitLine = new THREE.LineLoop(earthOrbitGeo, earthOrbitMat);
     scene.add(earthOrbitLine);
 
-    // Earth System Group (moves along Earth's orbit)
+    // Earth System Group
     const earthSystem = new THREE.Group();
     scene.add(earthSystem);
 
-    // Earth Mesh (with slight 23.4° axial tilt)
     const earthTex = createEarthTexture();
     const earthGeo = new THREE.SphereGeometry(0.95, 36, 36);
     const earthMat = new THREE.MeshStandardMaterial({
@@ -356,7 +369,14 @@ export function SunEarthMoon3D() {
     earthMesh.rotation.z = THREE.MathUtils.degToRad(23.4);
     earthSystem.add(earthMesh);
 
-    // Moon Orbit Ring (attached to Earth System)
+    // Larger invisible hit sphere around Earth for easy 7-year-old finger taps
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+    const earthHitGeo = new THREE.SphereGeometry(1.7, 12, 12);
+    const earthHit = new THREE.Mesh(earthHitGeo, hitMat);
+    earthHit.userData = { focusTarget: 'moon_phase' };
+    earthSystem.add(earthHit);
+
+    // Moon Orbit Ring
     const moonOrbitCurve = new THREE.EllipseCurve(0, 0, MOON_ORBIT_R, MOON_ORBIT_R, 0, Math.PI * 2, false, 0);
     const moonOrbitPts = moonOrbitCurve.getPoints(80).map((p) => new THREE.Vector3(p.x, 0, p.y));
     const moonOrbitGeo = new THREE.BufferGeometry().setFromPoints(moonOrbitPts);
@@ -368,7 +388,7 @@ export function SunEarthMoon3D() {
     const moonOrbitLine = new THREE.LineLoop(moonOrbitGeo, moonOrbitMat);
     earthSystem.add(moonOrbitLine);
 
-    // Moon Mesh (high roughness so sunlight terminator is super clear)
+    // Moon Mesh + invisible hit sphere
     const moonTex = createMoonTexture();
     const moonGeo = new THREE.SphereGeometry(0.42, 32, 32);
     const moonMat = new THREE.MeshStandardMaterial({
@@ -379,13 +399,57 @@ export function SunEarthMoon3D() {
     const moonMesh = new THREE.Mesh(moonGeo, moonMat);
     earthSystem.add(moonMesh);
 
-    // Orbital angles
+    const moonHitGeo = new THREE.SphereGeometry(1.1, 12, 12);
+    const moonHit = new THREE.Mesh(moonHitGeo, hitMat);
+    moonHit.userData = { focusTarget: 'moon_phase' };
+    moonMesh.add(moonHit);
+
+    // Tap-to-focus raycasting (ignores drag gestures)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0;
+    let downY = 0;
+    let downTime = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!e.isPrimary) return;
+      downX = e.clientX;
+      downY = e.clientY;
+      downTime = performance.now();
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!e.isPrimary) return;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      const elapsed = performance.now() - downTime;
+      if (dist > 8 || elapsed > 320) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects([earthHit, moonHit, sunMesh], false);
+      if (hits.length > 0) {
+        const targetMode = hits[0].object.userData?.focusTarget as CameraMode | undefined;
+        if (targetMode) {
+          cameraModeRef.current = targetMode;
+          resetTriggerRef.current += 1;
+          setCameraMode(targetMode);
+        }
+      }
+    };
+
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+
+    // Orbital animation state
     let earthAngle = 0.65;
     let moonAngle = 1.85;
     let lastTime = performance.now();
     let lastMode: CameraMode = cameraModeRef.current;
     let lastReset = resetTriggerRef.current;
-    let prevEarthPos = new THREE.Vector3(
+    const prevEarthPos = new THREE.Vector3(
       Math.cos(earthAngle) * EARTH_ORBIT_R,
       0,
       Math.sin(earthAngle) * EARTH_ORBIT_R
@@ -395,6 +459,7 @@ export function SunEarthMoon3D() {
     let phaseCounter = 0;
     let rafId = 0;
     const tempVec = new THREE.Vector3();
+    const clampVec = new THREE.Vector3();
 
     const projectLabel = (worldPos: THREE.Vector3, yOffset: number, w: number, h: number): LabelPos => {
       tempVec.copy(worldPos);
@@ -415,10 +480,8 @@ export function SunEarthMoon3D() {
 
       const mult = isPlayingRef.current ? speedRef.current : 0;
 
-      // Sun gentle self-rotation
       sunMesh.rotation.y += dt * 0.12 * (isPlayingRef.current ? 1 : 0.25);
 
-      // Earth orbits Sun & rotates on its axis; Moon orbits Earth ~6x faster
       earthAngle += dt * 0.14 * mult;
       moonAngle += dt * 0.88 * mult;
 
@@ -435,10 +498,8 @@ export function SunEarthMoon3D() {
         0,
         Math.sin(moonAngle) * MOON_ORBIT_R
       );
-      // Tidally locked Moon always faces Earth
       moonMesh.rotation.y = -moonAngle;
 
-      // Handle camera mode switching or reset
       const modeChanged = lastMode !== cameraModeRef.current;
       const resetRequested = lastReset !== resetTriggerRef.current;
       if (modeChanged || resetRequested) {
@@ -448,28 +509,55 @@ export function SunEarthMoon3D() {
           controls.target.set(0, 0, 0);
           camera.position.set(0, 16.5, 19.5);
         } else {
-          // Close-up on Earth-Moon system to observe Moon phases clearly
           controls.target.set(newEarthX, 0, newEarthZ);
           const radialOut = new THREE.Vector3(newEarthX, 0, newEarthZ).normalize();
           const side = new THREE.Vector3(-radialOut.z, 0, radialOut.x);
           camera.position.set(
-            newEarthX + radialOut.x * 5.2 + side.x * 4.2,
-            3.6,
-            newEarthZ + radialOut.z * 5.2 + side.z * 4.2
+            newEarthX + radialOut.x * 5.0 + side.x * 4.0,
+            3.4,
+            newEarthZ + radialOut.z * 5.0 + side.z * 4.0
           );
         }
       } else if (cameraModeRef.current === 'moon_phase') {
-        // Move camera & target smoothly along with Earth while preserving user's drag angle
+        // Carry both camera and target (including any user pan offset) along with Earth
         camera.position.x += deltaX;
         camera.position.z += deltaZ;
-        controls.target.set(newEarthX, 0, newEarthZ);
+        controls.target.x += deltaX;
+        controls.target.z += deltaZ;
       }
 
       prevEarthPos.set(newEarthX, 0, newEarthZ);
       controls.update();
+
+      // Soft boundary clamping so panning never loses the planets off-screen
+      if (cameraModeRef.current === 'overview') {
+        const maxPan = 16;
+        if (controls.target.length() > maxPan) {
+          clampVec.copy(controls.target).setLength(maxPan);
+          camera.position.add(clampVec.clone().sub(controls.target));
+          controls.target.copy(clampVec);
+        }
+      } else {
+        const maxEarthOffset = 5.5;
+        clampVec.set(
+          controls.target.x - newEarthX,
+          controls.target.y,
+          controls.target.z - newEarthZ
+        );
+        if (clampVec.length() > maxEarthOffset) {
+          clampVec.setLength(maxEarthOffset);
+          const clampedX = newEarthX + clampVec.x;
+          const clampedY = clampVec.y;
+          const clampedZ = newEarthZ + clampVec.z;
+          camera.position.x += clampedX - controls.target.x;
+          camera.position.y += clampedY - controls.target.y;
+          camera.position.z += clampedZ - controls.target.z;
+          controls.target.set(clampedX, clampedY, clampedZ);
+        }
+      }
+
       renderer.render(scene, camera);
 
-      // Update 2D projected Chinese labels & moon phase pill (~20fps is plenty & lightweight)
       phaseCounter++;
       if (phaseCounter % 3 === 0) {
         const cw = container.clientWidth || width;
@@ -497,7 +585,6 @@ export function SunEarthMoon3D() {
 
     rafId = requestAnimationFrame(animate);
 
-    // Responsive ResizeObserver for iPad portrait/landscape rotation
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const w = Math.max(1, Math.floor(entry.contentRect.width));
@@ -512,6 +599,8 @@ export function SunEarthMoon3D() {
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
       sunGeo.dispose();
       sunMat.dispose();
@@ -521,9 +610,12 @@ export function SunEarthMoon3D() {
       earthGeo.dispose();
       earthMat.dispose();
       earthTex.dispose();
+      earthHitGeo.dispose();
       moonGeo.dispose();
       moonMat.dispose();
       moonTex.dispose();
+      moonHitGeo.dispose();
+      hitMat.dispose();
       earthOrbitGeo.dispose();
       earthOrbitMat.dispose();
       moonOrbitGeo.dispose();
@@ -540,9 +632,19 @@ export function SunEarthMoon3D() {
   const speedLabel = speed <= 0.55 ? '慢速' : speed <= 1.45 ? '正常' : '快速';
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-[#060B1A] shadow-md ring-1 ring-amber-900/15">
-      {/* 16:9 3D Viewport (touch-none prevents page scroll conflict on iPad) */}
-      <div className="relative aspect-video w-full select-none">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-50 flex flex-col bg-[#060B1A]'
+          : 'overflow-hidden rounded-3xl bg-[#060B1A] shadow-md ring-1 ring-amber-900/15'
+      }
+    >
+      {/* 3D Viewport (16:9 card normally, full-bleed flex-1 in fullscreen) */}
+      <div
+        className={`relative w-full select-none ${
+          isFullscreen ? 'flex-1 min-h-0' : 'aspect-video'
+        }`}
+      >
         <div
           ref={containerRef}
           className="h-full w-full touch-none overscroll-none cursor-grab active:cursor-grabbing"
@@ -554,7 +656,7 @@ export function SunEarthMoon3D() {
           <span>当前月相：{moonPhase.name}</span>
         </div>
 
-        {/* Top-right Label Toggle & Reset Camera */}
+        {/* Top-right Controls: Label Toggle, Reset, Fullscreen */}
         <div className="absolute right-3 top-3 flex items-center gap-1.5">
           <button
             type="button"
@@ -579,6 +681,26 @@ export function SunEarthMoon3D() {
             className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/70 text-slate-200 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-slate-800/80 active:scale-95 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsFullscreen((f) => !f)}
+            title={isFullscreen ? '退出全屏' : '全屏探索'}
+            aria-label={isFullscreen ? '退出全屏' : '全屏探索'}
+            className="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition hover:bg-slate-800 active:scale-95 cursor-pointer"
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="h-3.5 w-3.5" />
+                <span>退出全屏</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-3.5 w-3.5" />
+                <span>全屏</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -612,14 +734,18 @@ export function SunEarthMoon3D() {
           </div>
         )}
 
-        {/* Subtle gesture hint */}
+        {/* Gesture hint */}
         <div className="pointer-events-none absolute bottom-2.5 left-3 hidden sm:inline-flex items-center rounded-full bg-slate-900/60 px-2.5 py-1 text-[11px] text-slate-300 backdrop-blur-sm">
-          👆 单指拖动旋转视角 · 双指捏合缩放
+          👆 单指旋转 · 双指缩放/平移 · 点击地球或月球直接聚焦
         </div>
       </div>
 
       {/* Kid-Friendly Bottom Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 bg-[#0F172A] px-3.5 py-3 sm:px-5">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 bg-[#0F172A] px-3.5 py-3 sm:px-5 ${
+          isFullscreen ? 'pb-[max(0.75rem,env(safe-area-inset-bottom))]' : ''
+        }`}
+      >
         {/* Play / Pause */}
         <button
           type="button"
