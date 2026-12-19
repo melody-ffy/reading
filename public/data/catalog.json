@@ -86,7 +86,7 @@
       "summary": "追踪一个小包裹从仓库到家门口的奇幻旅程",
       "badgeIcon": "📦",
       "status": "ready",
-      "coverImage": "/media/day-05/cover-still.gif",
+      "coverImage": "/media/day-05/scene-01-web.jpg",
       "hasVideo": true,
       "dataFile": "/data/articles/day-05.json"
     },
@@ -98,7 +98,7 @@
       "summary": "在漆黑的海底，为什么很多鱼自己会发光？",
       "badgeIcon": "🔦",
       "status": "ready",
-      "coverImage": "/media/day-06/cover.jpeg",
+      "coverImage": "/media/day-06/scene-01-web.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-06.json"
     },

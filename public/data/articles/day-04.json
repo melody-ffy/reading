@@ -1247,8 +1247,8 @@
     {
       "id": "d4-m2",
       "type": "media",
-      "mediaKind": "gif_or_image",
-      "imageUrl": "/media/day-04/scene-02-still.gif",
+      "mediaKind": "video_or_image",
+      "imageUrl": "/media/day-04/scene-02-web.jpg",
       "caption": {
         "text": "方形盖子斜着容易掉下去，圆形盖子怎么转都卡得牢牢的",
         "tokens": [
@@ -1354,7 +1354,7 @@
           }
         ]
       },
-      "gifUrl": "/media/day-04/Gemini_Generated_Gif_6794cc9fc5058c8c.gif"
+      "videoUrl": "/media/day-04/scene-02-web.mp4"
     },
     {
       "id": "d4-h2",

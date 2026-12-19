@@ -154,8 +154,8 @@
     {
       "id": "d5-m1",
       "type": "media",
-      "mediaKind": "gif_or_image",
-      "imageUrl": "/media/day-05/cover-still.gif",
+      "mediaKind": "video_or_image",
+      "imageUrl": "/media/day-05/scene-01-web.jpg",
       "caption": {
         "text": "夜晚的分拣中心里，小包裹们正在传送带上排队扫描",
         "tokens": [
@@ -253,7 +253,7 @@
           }
         ]
       },
-      "gifUrl": "/media/day-05/scene-01.gif"
+      "videoUrl": "/media/day-05/scene-01-web.mp4"
     },
     {
       "id": "d5-p1",
@@ -1605,8 +1605,8 @@
     {
       "id": "d5-m2",
       "type": "media",
-      "mediaKind": "gif_or_image",
-      "imageUrl": "/media/day-05/scene-02-still.gif",
+      "mediaKind": "video_or_image",
+      "imageUrl": "/media/day-05/scene-02-web.jpg",
       "caption": {
         "text": "夜空下，货运飞机和大卡车正把包裹送往千家万户",
         "tokens": [
@@ -1700,7 +1700,7 @@
           }
         ]
       },
-      "gifUrl": "/media/day-05/scene-02.gif"
+      "videoUrl": "/media/day-05/scene-02-web.mp4"
     },
     {
       "id": "d5-h3",
@@ -2164,7 +2164,7 @@
       "id": "d5-m3",
       "type": "media",
       "mediaKind": "image",
-      "imageUrl": "/media/day-05/scene-03.jpeg",
+      "imageUrl": "/media/day-05/scene-03-web.jpg",
       "caption": {
         "text": "清晨，快递叔叔把包裹安全送到了家门口",
         "tokens": [

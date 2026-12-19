@@ -1937,8 +1937,8 @@
     {
       "id": "d1-m3",
       "type": "media",
-      "mediaKind": "gif_or_image",
-      "imageUrl": "/media/day-01/scene-03-still.gif",
+      "mediaKind": "video_or_image",
+      "imageUrl": "/media/day-01/scene-03-web.jpg",
       "caption": {
         "text": "章鱼不仅会变色，还能模仿岩石的纹路",
         "tokens": [
@@ -2012,7 +2012,7 @@
           }
         ]
       },
-      "gifUrl": "/media/day-01/Gemini_Generated_Gif_e65e74c930cb369a.gif"
+      "videoUrl": "/media/day-01/scene-03-web.mp4"
     },
     {
       "id": "d1-h3",

@@ -151,7 +151,7 @@
       "id": "d6-m1",
       "type": "media",
       "mediaKind": "image",
-      "imageUrl": "/media/day-06/cover.jpeg",
+      "imageUrl": "/media/day-06/scene-01-web.jpg",
       "caption": {
         "text": "鮟鱇鱼头顶挂着一盏会发光的“小灯笼”，吸引小虾游过来",
         "tokens": [
@@ -1541,7 +1541,7 @@
       "id": "d6-m2",
       "type": "media",
       "mediaKind": "image",
-      "imageUrl": "/media/day-06/scene-02.jpeg",
+      "imageUrl": "/media/day-06/scene-02-web.jpg",
       "caption": {
         "text": "透明的深海水母在黑暗中闪烁着彩色的光芒",
         "tokens": [
@@ -2098,7 +2098,7 @@
       "id": "d6-m3",
       "type": "media",
       "mediaKind": "image",
-      "imageUrl": "/media/day-06/scene-03.jpeg",
+      "imageUrl": "/media/day-06/scene-03-web.jpg",
       "caption": {
         "text": "成群的手电筒鱼打开眼下的“小车灯”，照亮了漆黑的海底",
         "tokens": [
