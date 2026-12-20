@@ -1,11 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   CalendarDays,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Lock,
-  Film,
+  List,
+  X,
 } from 'lucide-react';
 import type { CatalogData, CatalogDay, Category } from '../types';
 import { getLocalDateKey } from '../hooks/useReadingProgress';
@@ -26,6 +27,21 @@ export function HomePage({
   onSelectDay,
 }: HomePageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [showDirectory, setShowDirectory] = useState(false);
+
+  useEffect(() => {
+    if (!showDirectory) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowDirectory(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showDirectory]);
 
   const today = useMemo(() => new Date(), []);
   const todayKey = useMemo(() => getLocalDateKey(today), [today]);
@@ -209,14 +225,18 @@ export function HomePage({
           <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
             <button
               type="button"
-              onClick={() => setSelectedCategory('all')}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
+              onClick={() => {
+                setSelectedCategory('all');
+                setShowDirectory(true);
+              }}
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
                 selectedCategory === 'all'
                   ? 'bg-[#2C2A25] text-white shadow-sm'
                   : 'bg-[#FFFDF9] text-stone-700 ring-1 ring-stone-200 hover:bg-amber-50'
               }`}
             >
-              ✨ 全部 ({catalog.days.length})
+              <List className="h-4 w-4" />
+              <span>全部 ({catalog.days.length})</span>
             </button>
             {catalog.categories.map((cat) => {
               const active = selectedCategory === cat.id;
@@ -252,6 +272,7 @@ export function HomePage({
             const category = categoryMap.get(day.categoryId);
             const isReady = day.status === 'ready';
             const isDone = completedDays.includes(day.id);
+            const orderNum = catalog.days.findIndex((d) => d.id === day.id) + 1;
 
             return (
               <article
@@ -292,22 +313,14 @@ export function HomePage({
 
                   {/* Story Number Pill */}
                   <div className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                    第 {day.day} 篇
+                    第 {orderNum} 篇
                   </div>
 
                   {/* Completed Badge Stamp */}
                   {isDone && (
                     <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>已打卡</span>
-                    </div>
-                  )}
-
-                  {/* Video indicator for ready cards */}
-                  {isReady && day.hasVideo && !isDone && (
-                    <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-500/90 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                      <Film className="h-3.5 w-3.5" />
-                      <span>含动图</span>
+                      <span>已读</span>
                     </div>
                   )}
                 </div>
@@ -360,6 +373,91 @@ export function HomePage({
           })}
         </div>
       </main>
+
+      {/* All Articles Directory Modal */}
+      {showDirectory && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setShowDirectory(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="全部文章目录"
+        >
+          <div
+            className="flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-[#FFFDF9] shadow-2xl ring-1 ring-amber-900/15"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-amber-100 bg-[#FFF8EB] px-5 py-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-[#2C2A25]">全部文章目录</h2>
+                <p className="mt-0.5 text-xs text-stone-500">
+                  共 {catalog.days.length} 篇 · 已读{' '}
+                  <span className="font-bold text-emerald-600">{completedDays.length}</span> 篇（点击标题直接阅读）
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDirectory(false)}
+                aria-label="关闭目录"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-stone-200 transition hover:bg-amber-50 hover:text-stone-800 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Modal List */}
+            <div className="overflow-y-auto p-3 sm:p-4">
+              <ul className="space-y-1.5">
+                {catalog.days.map((day, idx) => {
+                  const category = categoryMap.get(day.categoryId);
+                  const isReady = day.status === 'ready';
+                  const isDone = completedDays.includes(day.id);
+
+                  return (
+                    <li key={day.id}>
+                      <button
+                        type="button"
+                        disabled={!isReady}
+                        onClick={() => {
+                          if (!isReady) return;
+                          setShowDirectory(false);
+                          onSelectDay(day);
+                        }}
+                        className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition ${
+                          isReady
+                            ? 'hover:bg-amber-50 active:scale-[0.99] cursor-pointer'
+                            : 'opacity-50 cursor-not-allowed'
+                        }`}
+                      >
+                        <span className="w-7 shrink-0 text-center text-xs font-bold text-stone-400">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-lg shrink-0" title={category?.name}>
+                          {category?.icon || day.badgeIcon}
+                        </span>
+                        <span className="flex-1 text-sm sm:text-base font-semibold text-[#2C2A25] line-clamp-1">
+                          {day.title}
+                        </span>
+                        {isDone ? (
+                          <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                            <CheckCircle2 className="h-3 w-3" />
+                            已读
+                          </span>
+                        ) : !isReady ? (
+                          <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-400">
+                            敬请期待
+                          </span>
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

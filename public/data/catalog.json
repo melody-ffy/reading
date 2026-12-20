@@ -33,6 +33,12 @@
       "name": "宇宙与天文",
       "color": "#6366F1",
       "icon": "🪐"
+    },
+    {
+      "id": "math",
+      "name": "奇妙的数学",
+      "color": "#EC4899",
+      "icon": "🔢"
     }
   ],
   "days": [
@@ -85,16 +91,28 @@
       "dataFile": "/data/articles/day-04.json"
     },
     {
-      "day": 5,
-      "id": "day-05",
-      "categoryId": "society",
-      "title": "一个快递是怎么一夜送到家的？",
-      "summary": "追踪一个小包裹从仓库到家门口的奇幻旅程",
-      "badgeIcon": "📦",
+      "day": 11,
+      "id": "day-11",
+      "categoryId": "space",
+      "title": "月亮为什么每天长得不一样？",
+      "summary": "有时像弯弯的小船，有时像大圆盘，月亮到底藏起了哪一半？",
+      "badgeIcon": "🌙",
       "status": "ready",
-      "coverImage": "/media/day-05/scene-01-web.jpg",
-      "hasVideo": true,
-      "dataFile": "/data/articles/day-05.json"
+      "coverImage": "/media/day-11/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-11.json"
+    },
+    {
+      "day": 27,
+      "id": "day-27",
+      "categoryId": "math",
+      "title": "蜜蜂为什么偏偏把蜂巢建成六边形？",
+      "summary": "从圆圆的小房间挤压出的六边形，竟然是最省材料的数学冠军",
+      "badgeIcon": "🐝",
+      "status": "ready",
+      "coverImage": "/media/day-27/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-27.json"
     },
     {
       "day": 6,
@@ -107,6 +125,18 @@
       "coverImage": "/media/day-06/scene-01-web.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-06.json"
+    },
+    {
+      "day": 5,
+      "id": "day-05",
+      "categoryId": "society",
+      "title": "一个快递是怎么一夜送到家的？",
+      "summary": "追踪一个小包裹从仓库到家门口的奇幻旅程",
+      "badgeIcon": "📦",
+      "status": "ready",
+      "coverImage": "/media/day-05/scene-01-web.jpg",
+      "hasVideo": true,
+      "dataFile": "/data/articles/day-05.json"
     },
     {
       "day": 7,
@@ -133,16 +163,28 @@
       "dataFile": "/data/articles/day-08.json"
     },
     {
-      "day": 9,
-      "id": "day-09",
-      "categoryId": "society",
-      "title": "为什么不同国家的红绿灯长得不一样？",
-      "summary": "斑马线旁的小绿人，藏着哪些有趣的城市故事",
-      "badgeIcon": "🚦",
+      "day": 12,
+      "id": "day-12",
+      "categoryId": "space",
+      "title": "阳光从太阳跑到地球，需要花多长时间？",
+      "summary": "原来我们现在晒到的温暖阳光，其实是八分钟前出发的！",
+      "badgeIcon": "☀️",
       "status": "ready",
-      "coverImage": "/media/day-09/cover.jpg",
+      "coverImage": "/media/day-12/cover.jpg",
       "hasVideo": false,
-      "dataFile": "/data/articles/day-09.json"
+      "dataFile": "/data/articles/day-12.json"
+    },
+    {
+      "day": 28,
+      "id": "day-28",
+      "categoryId": "math",
+      "title": "“0”明明代表什么都没有，为什么它这么重要？",
+      "summary": "没有这个圆圆的小数字，100 竟然会变成 1，连火箭都没法倒数！",
+      "badgeIcon": "0️⃣",
+      "status": "ready",
+      "coverImage": "/media/day-28/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-28.json"
     },
     {
       "day": 10,
@@ -157,80 +199,16 @@
       "dataFile": "/data/articles/day-10.json"
     },
     {
-      "day": 11,
-      "id": "day-11",
-      "categoryId": "space",
-      "title": "月亮为什么每天长得不一样？",
-      "summary": "有时像弯弯的小船，有时像大圆盘，月亮到底藏起了哪一半？",
-      "badgeIcon": "🌙",
+      "day": 9,
+      "id": "day-09",
+      "categoryId": "society",
+      "title": "为什么不同国家的红绿灯长得不一样？",
+      "summary": "斑马线旁的小绿人，藏着哪些有趣的城市故事",
+      "badgeIcon": "🚦",
       "status": "ready",
-      "coverImage": "/media/day-11/cover.jpg",
+      "coverImage": "/media/day-09/cover.jpg",
       "hasVideo": false,
-      "dataFile": "/data/articles/day-11.json"
-    },
-    {
-      "day": 12,
-      "id": "day-12",
-      "categoryId": "space",
-      "title": "阳光从太阳跑到地球，需要花多长时间？",
-      "summary": "原来我们现在晒到的温暖阳光，其实是八分钟前出发的！",
-      "badgeIcon": "☀️",
-      "status": "ready",
-      "coverImage": "/media/day-12/cover.jpg",
-      "hasVideo": false,
-      "dataFile": "/data/articles/day-12.json"
-    },
-    {
-      "day": 13,
-      "id": "day-13",
-      "categoryId": "space",
-      "title": "土星的漂亮大光环，到底是用什么做的？",
-      "summary": "远远看像一条闪亮的丝带，走近一看竟然全是太空冰块！",
-      "badgeIcon": "🪐",
-      "status": "ready",
-      "coverImage": "/media/day-13/cover.jpg",
-      "hasVideo": false,
-      "dataFile": "/data/articles/day-13.json"
-    },
-    {
-      "day": 14,
-      "id": "day-14",
-      "categoryId": "space",
-      "title": "宇航员在太空站里是怎么睡觉和吃饭的？",
-      "summary": "在飘来飘去的太空里，睡觉要钻睡袋，喝水还要追着水球跑！",
-      "badgeIcon": "🧑‍🚀",
-      "status": "ready",
-      "coverImage": "/media/day-14/cover.jpg",
-      "hasVideo": false,
-      "dataFile": "/data/articles/day-14.json"
-    },
-    {
-      "day": 15,
-      "id": "day-15",
-      "categoryId": "space",
-      "title": "流星真的是天上掉下来的星星吗？",
-      "summary": "划过夜空的闪亮尾巴，其实是宇宙小尘埃和空气擦出的火花",
-      "badgeIcon": "☄️",
-      "status": "ready",
-      "coverImage": "/media/day-15/cover.jpg",
-      "hasVideo": false,
-      "dataFile": "/data/articles/day-15.json"
-    },
-    {
-      "day": 16,
-      "id": "day-16",
-      "categoryId": "ocean",
-      "title": "小丑鱼为什么不怕有毒的海葵？",
-      "summary": "海洋里最经典的“好邻居互助协议”",
-      "badgeIcon": "🐠",
-      "status": "ready",
-      "coverImage": "/media/day-16/cover.jpg",
-      "hasVideo": false,
-      "dataFile": "/data/articles/day-16.json",
-      "badge": {
-        "icon": "🐠",
-        "name": "珊瑚礁好友"
-      }
+      "dataFile": "/data/articles/day-09.json"
     },
     {
       "day": 17,
@@ -265,6 +243,46 @@
       }
     },
     {
+      "day": 13,
+      "id": "day-13",
+      "categoryId": "space",
+      "title": "土星的漂亮大光环，到底是用什么做的？",
+      "summary": "远远看像一条闪亮的丝带，走近一看竟然全是太空冰块！",
+      "badgeIcon": "🪐",
+      "status": "ready",
+      "coverImage": "/media/day-13/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-13.json"
+    },
+    {
+      "day": 29,
+      "id": "day-29",
+      "categoryId": "math",
+      "title": "向日葵和松果里，藏着什么神奇的数学密码？",
+      "summary": "从花瓣数量到螺旋花纹，大自然竟然特别偏爱一串神秘数字",
+      "badgeIcon": "🌻",
+      "status": "ready",
+      "coverImage": "/media/day-29/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-29.json"
+    },
+    {
+      "day": 16,
+      "id": "day-16",
+      "categoryId": "ocean",
+      "title": "小丑鱼为什么不怕有毒的海葵？",
+      "summary": "海洋里最经典的“好邻居互助协议”",
+      "badgeIcon": "🐠",
+      "status": "ready",
+      "coverImage": "/media/day-16/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-16.json",
+      "badge": {
+        "icon": "🐠",
+        "name": "珊瑚礁好友"
+      }
+    },
+    {
       "day": 19,
       "id": "day-19",
       "categoryId": "society",
@@ -281,20 +299,16 @@
       }
     },
     {
-      "day": 20,
-      "id": "day-20",
-      "categoryId": "ocean",
-      "title": "海獭睡觉时为什么要手拉手？",
-      "summary": "怕被海浪冲散的海洋小可爱，还会用石头敲贝壳",
-      "badgeIcon": "🦦",
+      "day": 23,
+      "id": "day-23",
+      "categoryId": "dino",
+      "title": "科学家是怎么通过化石知道恐龙吃什么的？",
+      "summary": "牙齿、脚印甚至恐龙便便化石里藏着的破案线索",
+      "badgeIcon": "🦴",
       "status": "ready",
-      "coverImage": "/media/day-20/cover.jpg",
+      "coverImage": "/media/day-23/cover.jpg",
       "hasVideo": false,
-      "dataFile": "/data/articles/day-20.json",
-      "badge": {
-        "icon": "🦦",
-        "name": "海獭小守护者"
-      }
+      "dataFile": "/data/articles/day-23.json"
     },
     {
       "day": 21,
@@ -313,40 +327,44 @@
       }
     },
     {
-      "day": 22,
-      "id": "day-22",
-      "categoryId": "science",
-      "title": "雨后的彩虹，为什么总是弯弯的？",
-      "summary": "阳光钻进小水滴里变出的七彩弧线，其实是一个完整的圆",
-      "badgeIcon": "🌈",
+      "day": 14,
+      "id": "day-14",
+      "categoryId": "space",
+      "title": "宇航员在太空站里是怎么睡觉和吃饭的？",
+      "summary": "在飘来飘去的太空里，睡觉要钻睡袋，喝水还要追着水球跑！",
+      "badgeIcon": "🧑‍🚀",
       "status": "ready",
-      "coverImage": "/media/day-22/cover.jpg",
+      "coverImage": "/media/day-14/cover.jpg",
       "hasVideo": false,
-      "dataFile": "/data/articles/day-22.json"
+      "dataFile": "/data/articles/day-14.json"
     },
     {
-      "day": 23,
-      "id": "day-23",
-      "categoryId": "dino",
-      "title": "科学家是怎么通过化石知道恐龙吃什么的？",
-      "summary": "牙齿、脚印甚至恐龙便便化石里藏着的破案线索",
-      "badgeIcon": "🦴",
+      "day": 30,
+      "id": "day-30",
+      "categoryId": "math",
+      "title": "为什么三角形是最稳固的“大力士”？",
+      "summary": "从自行车车架到跨海大桥，藏在建筑里的几何稳固魔法",
+      "badgeIcon": "📐",
       "status": "ready",
-      "coverImage": "/media/day-23/cover.jpg",
+      "coverImage": "/media/day-30/cover.jpg",
       "hasVideo": false,
-      "dataFile": "/data/articles/day-23.json"
+      "dataFile": "/data/articles/day-30.json"
     },
     {
-      "day": 24,
-      "id": "day-24",
-      "categoryId": "science",
-      "title": "为什么沙漠白天热得像烤箱，晚上却冷得发抖？",
-      "summary": "沙子和云朵是如何帮地球“盖被子”的",
-      "badgeIcon": "🏜️",
+      "day": 20,
+      "id": "day-20",
+      "categoryId": "ocean",
+      "title": "海獭睡觉时为什么要手拉手？",
+      "summary": "怕被海浪冲散的海洋小可爱，还会用石头敲贝壳",
+      "badgeIcon": "🦦",
       "status": "ready",
-      "coverImage": "/media/day-24/cover.jpg",
+      "coverImage": "/media/day-20/cover.jpg",
       "hasVideo": false,
-      "dataFile": "/data/articles/day-24.json"
+      "dataFile": "/data/articles/day-20.json",
+      "badge": {
+        "icon": "🦦",
+        "name": "海獭小守护者"
+      }
     },
     {
       "day": 25,
@@ -361,6 +379,30 @@
       "dataFile": "/data/articles/day-25.json"
     },
     {
+      "day": 22,
+      "id": "day-22",
+      "categoryId": "science",
+      "title": "雨后的彩虹，为什么总是弯弯的？",
+      "summary": "阳光钻进小水滴里变出的七彩弧线，其实是一个完整的圆",
+      "badgeIcon": "🌈",
+      "status": "ready",
+      "coverImage": "/media/day-22/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-22.json"
+    },
+    {
+      "day": 15,
+      "id": "day-15",
+      "categoryId": "space",
+      "title": "流星真的是天上掉下来的星星吗？",
+      "summary": "划过夜空的闪亮尾巴，其实是宇宙小尘埃和空气擦出的火花",
+      "badgeIcon": "☄️",
+      "status": "ready",
+      "coverImage": "/media/day-15/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-15.json"
+    },
+    {
       "day": 26,
       "id": "day-26",
       "categoryId": "ocean",
@@ -373,52 +415,16 @@
       "dataFile": "/data/articles/day-26.json"
     },
     {
-      "day": 27,
-      "id": "day-27",
-      "categoryId": "dino",
-      "title": "天上飞的翼龙，其实不是恐龙？",
-      "summary": "分清恐龙和它的远古海陆空亲戚们",
-      "badgeIcon": "🦅",
-      "status": "coming_soon",
-      "coverImage": null,
-      "hasVideo": false,
-      "dataFile": null
-    },
-    {
-      "day": 28,
-      "id": "day-28",
-      "categoryId": "society",
-      "title": "为什么大人们总在手机上看天气预报？",
-      "summary": "卫星、雷达和超级计算机如何合力预测明天的雨",
-      "badgeIcon": "🌦️",
-      "status": "coming_soon",
-      "coverImage": null,
-      "hasVideo": false,
-      "dataFile": null
-    },
-    {
-      "day": 29,
-      "id": "day-29",
+      "day": 24,
+      "id": "day-24",
       "categoryId": "science",
-      "title": "为什么飞机能飞上天，而石头会掉下来？",
-      "summary": "机翼形状和空气流速上演的神奇升力魔术",
-      "badgeIcon": "✈️",
-      "status": "coming_soon",
-      "coverImage": null,
+      "title": "为什么沙漠白天热得像烤箱，晚上却冷得发抖？",
+      "summary": "沙子和云朵是如何帮地球“盖被子”的",
+      "badgeIcon": "🏜️",
+      "status": "ready",
+      "coverImage": "/media/day-24/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
-    },
-    {
-      "day": 30,
-      "id": "day-30",
-      "categoryId": "society",
-      "title": "如果全世界的人同时约定“明天放假”会怎样？",
-      "summary": "思考城市的运转：是谁在悄悄守护我们的每一天",
-      "badgeIcon": "🌟",
-      "status": "coming_soon",
-      "coverImage": null,
-      "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-24.json"
     }
   ]
 }
