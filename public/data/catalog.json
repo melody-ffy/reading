@@ -315,14 +315,14 @@
     {
       "day": 22,
       "id": "day-22",
-      "categoryId": "society",
-      "title": "为什么垃圾要分类？塑料瓶去了哪里？",
-      "summary": "一只空水瓶变身成新衣服或长椅的神奇旅行",
-      "badgeIcon": "♻️",
-      "status": "coming_soon",
-      "coverImage": null,
+      "categoryId": "science",
+      "title": "雨后的彩虹，为什么总是弯弯的？",
+      "summary": "阳光钻进小水滴里变出的七彩弧线，其实是一个完整的圆",
+      "badgeIcon": "🌈",
+      "status": "ready",
+      "coverImage": "/media/day-22/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-22.json"
     },
     {
       "day": 23,
@@ -331,10 +331,10 @@
       "title": "科学家是怎么通过化石知道恐龙吃什么的？",
       "summary": "牙齿、脚印甚至恐龙便便化石里藏着的破案线索",
       "badgeIcon": "🦴",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-23/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-23.json"
     },
     {
       "day": 24,
@@ -343,10 +343,10 @@
       "title": "为什么沙漠白天热得像烤箱，晚上却冷得发抖？",
       "summary": "沙子和云朵是如何帮地球“盖被子”的",
       "badgeIcon": "🏜️",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-24/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-24.json"
     },
     {
       "day": 25,
@@ -355,10 +355,10 @@
       "title": "为什么斑马线是黑白条纹，校车常是黄色的？",
       "summary": "马路上的高对比度颜色是如何保护行人安全的",
       "badgeIcon": "🚌",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-25/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-25.json"
     },
     {
       "day": 26,
@@ -367,10 +367,10 @@
       "title": "珊瑚是植物、石头，还是动物？",
       "summary": "海底热带雨林的真正建筑师——珊瑚虫",
       "badgeIcon": "🪸",
-      "status": "coming_soon",
-      "coverImage": null,
+      "status": "ready",
+      "coverImage": "/media/day-26/cover.jpg",
       "hasVideo": false,
-      "dataFile": null
+      "dataFile": "/data/articles/day-26.json"
     },
     {
       "day": 27,
