@@ -48,13 +48,20 @@
 .reader-unit {
   display: inline-flex;
   align-items: flex-end;
+  /* Reserve the annotation row for punctuation and unannotated symbols too. */
+  min-height: calc(1.1em + max(16.8px, 0.854em));
   vertical-align: middle;
   line-height: 1.1;
   white-space: pre;
   letter-spacing: normal;
 }
 
+h1 .reader-unit {
+  min-height: 1.87em;
+}
+
 .reader-unit ruby {
+  min-width: 1.24em;
   display: flex;
   flex-direction: column;
   align-items: center;

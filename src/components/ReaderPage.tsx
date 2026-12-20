@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Lightbulb,
-  MessageCircleHeart,
   CheckCircle2,
   Sparkles,
   Clock,
@@ -219,32 +218,6 @@ export function ReaderPage({
               showPinyin={settings.showPinyin}
             />
           </p>
-        </section>
-
-        {/* Parent-Child Questions Card (亲子思考题) */}
-        <section className="mt-6 rounded-[2rem] bg-gradient-to-br from-[#FFF8EB] to-[#FEF2DA] p-6 sm:p-8 shadow-xs ring-1 ring-amber-200/90">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-xs">
-              <MessageCircleHeart className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-amber-950">
-                亲子思考题
-              </h3>
-              <p className="text-xs text-amber-800/80">和爸爸妈妈一起聊一聊你的想法吧</p>
-            </div>
-          </div>
-
-          <div className="mt-5 space-y-4">
-            {article.questions.map((q, idx) => (
-              <p
-                key={idx}
-                className={`rounded-2xl bg-white/80 p-4 text-[#2C2A25] ring-1 ring-amber-900/5 ${bodyClass}`}
-              >
-                <PinyinText tokens={q.tokens} showPinyin={settings.showPinyin} />
-              </p>
-            ))}
-          </div>
         </section>
 
         {/* Bottom Check-in Button & Badge Celebration */}
