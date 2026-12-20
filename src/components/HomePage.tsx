@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import {
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Lock,
@@ -28,6 +29,39 @@ export function HomePage({
 }: HomePageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showDirectory, setShowDirectory] = useState(false);
+  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
+
+  const groupedByCategory = useMemo(() => {
+    return catalog.categories
+      .map((cat) => ({
+        category: cat,
+        items: catalog.days.filter((d) => d.categoryId === cat.id),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [catalog.categories, catalog.days]);
+
+  const allExpanded = useMemo(
+    () =>
+      groupedByCategory.length > 0 &&
+      groupedByCategory.every((g) => Boolean(expandedCats[g.category.id])),
+    [groupedByCategory, expandedCats]
+  );
+
+  const toggleCategoryExpand = (catId: string) => {
+    setExpandedCats((prev) => ({ ...prev, [catId]: !prev[catId] }));
+  };
+
+  const toggleExpandAll = () => {
+    if (allExpanded) {
+      setExpandedCats({});
+    } else {
+      const next: Record<string, boolean> = {};
+      groupedByCategory.forEach((g) => {
+        next[g.category.id] = true;
+      });
+      setExpandedCats(next);
+    }
+  };
 
   useEffect(() => {
     if (!showDirectory) return;
@@ -388,72 +422,118 @@ export function HomePage({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-amber-100 bg-[#FFF8EB] px-5 py-4">
+            <div className="flex items-center justify-between gap-2 border-b border-amber-100 bg-[#FFF8EB] px-5 py-4">
               <div>
                 <h2 className="text-lg font-extrabold text-[#2C2A25]">全部文章目录</h2>
                 <p className="mt-0.5 text-xs text-stone-500">
                   共 {catalog.days.length} 篇 · 已读{' '}
-                  <span className="font-bold text-emerald-600">{completedDays.length}</span> 篇（点击标题直接阅读）
+                  <span className="font-bold text-emerald-600">{completedDays.length}</span> 篇（点击分类展开或收起）
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowDirectory(false)}
-                aria-label="关闭目录"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-stone-200 transition hover:bg-amber-50 hover:text-stone-800 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleExpandAll}
+                  className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 ring-1 ring-stone-200 transition hover:bg-amber-50 hover:text-stone-900 cursor-pointer"
+                >
+                  {allExpanded ? '全部收起' : '全部展开'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDirectory(false)}
+                  aria-label="关闭目录"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-stone-200 transition hover:bg-amber-50 hover:text-stone-800 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            {/* Modal List */}
-            <div className="overflow-y-auto p-3 sm:p-4">
-              <ul className="space-y-1.5">
-                {catalog.days.map((day, idx) => {
-                  const category = categoryMap.get(day.categoryId);
-                  const isReady = day.status === 'ready';
-                  const isDone = completedDays.includes(day.id);
+            {/* Modal Collapsible Category List */}
+            <div className="overflow-y-auto p-3 sm:p-4 space-y-2.5">
+              {groupedByCategory.map(({ category, items }) => {
+                const isExpanded = Boolean(expandedCats[category.id]);
+                const readInCat = items.filter((d) => completedDays.includes(d.id)).length;
 
-                  return (
-                    <li key={day.id}>
-                      <button
-                        type="button"
-                        disabled={!isReady}
-                        onClick={() => {
-                          if (!isReady) return;
-                          setShowDirectory(false);
-                          onSelectDay(day);
-                        }}
-                        className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition ${
-                          isReady
-                            ? 'hover:bg-amber-50 active:scale-[0.99] cursor-pointer'
-                            : 'opacity-50 cursor-not-allowed'
+                return (
+                  <div
+                    key={category.id}
+                    className="overflow-hidden rounded-2xl bg-white ring-1 ring-amber-900/10"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleCategoryExpand(category.id)}
+                      aria-expanded={isExpanded}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-amber-50/70 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-lg"
+                          style={{ backgroundColor: `${category.color}1A` }}
+                        >
+                          {category.icon}
+                        </span>
+                        <span className="text-sm sm:text-base font-extrabold text-[#2C2A25] truncate">
+                          {category.name}
+                        </span>
+                        <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-500">
+                          {readInCat}/{items.length} 已读
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-stone-400 transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180 text-amber-600' : ''
                         }`}
-                      >
-                        <span className="w-7 shrink-0 text-center text-xs font-bold text-stone-400">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <span className="text-lg shrink-0" title={category?.name}>
-                          {category?.icon || day.badgeIcon}
-                        </span>
-                        <span className="flex-1 text-sm sm:text-base font-semibold text-[#2C2A25] line-clamp-1">
-                          {day.title}
-                        </span>
-                        {isDone ? (
-                          <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                            <CheckCircle2 className="h-3 w-3" />
-                            已读
-                          </span>
-                        ) : !isReady ? (
-                          <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-400">
-                            敬请期待
-                          </span>
-                        ) : null}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                      />
+                    </button>
+
+                    {isExpanded && (
+                      <ul className="border-t border-amber-100/80 bg-[#FFFDF9] px-2 py-1.5 space-y-0.5">
+                        {items.map((day, idx) => {
+                          const isReady = day.status === 'ready';
+                          const isDone = completedDays.includes(day.id);
+
+                          return (
+                            <li key={day.id}>
+                              <button
+                                type="button"
+                                disabled={!isReady}
+                                onClick={() => {
+                                  if (!isReady) return;
+                                  setShowDirectory(false);
+                                  onSelectDay(day);
+                                }}
+                                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition ${
+                                  isReady
+                                    ? 'hover:bg-amber-50 active:scale-[0.99] cursor-pointer'
+                                    : 'opacity-50 cursor-not-allowed'
+                                }`}
+                              >
+                                <span className="w-6 shrink-0 text-center text-xs font-bold text-stone-400">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <span className="flex-1 text-sm sm:text-[15px] font-semibold text-[#2C2A25] line-clamp-1">
+                                  {day.title}
+                                </span>
+                                {isDone ? (
+                                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                                    <CheckCircle2 className="h-3 w-3" />
+                                    已读
+                                  </span>
+                                ) : !isReady ? (
+                                  <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-400">
+                                    敬请期待
+                                  </span>
+                                ) : null}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
