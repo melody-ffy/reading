@@ -1451,9 +1451,9 @@
     {
       "id": "d27-m2",
       "type": "media",
-      "mediaKind": "image",
+      "mediaKind": "video_or_image",
       "imageUrl": "/media/day-27/scene-02.jpg",
-      "videoUrl": null,
+      "videoUrl": "/media/day-27/scene-02-web.mp4",
       "caption": {
         "text": "圆形排在一起会留下空隙，经过暖化挤压后，就变成了严丝合缝的正六边形",
         "tokens": [

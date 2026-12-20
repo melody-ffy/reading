@@ -111,7 +111,7 @@
       "badgeIcon": "🐝",
       "status": "ready",
       "coverImage": "/media/day-27/cover.jpg",
-      "hasVideo": false,
+      "hasVideo": true,
       "dataFile": "/data/articles/day-27.json"
     },
     {

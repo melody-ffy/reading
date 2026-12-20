@@ -219,7 +219,6 @@ export function MediaCard({ block, showPinyin = false }: MediaCardProps) {
             <PinyinText
               tokens={block.caption.tokens}
               showPinyin={showPinyin}
-              rtClassName="text-[0.65em] text-stone-400"
             />
           )}
         </figcaption>

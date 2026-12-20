@@ -158,7 +158,7 @@ export function ReaderPage({
             <PinyinText
               tokens={article.title.tokens}
               showPinyin={settings.showPinyin}
-              rtClassName="text-[0.44em] font-medium text-amber-800/80"
+              rtClassName="title-sound"
             />
           </h1>
 
@@ -172,7 +172,6 @@ export function ReaderPage({
             <PinyinText
               tokens={article.subtitle.tokens}
               showPinyin={settings.showPinyin}
-              rtClassName="text-[0.55em] text-stone-500"
             />
           </p>
 
@@ -199,7 +198,6 @@ export function ReaderPage({
                     <PinyinText
                       tokens={block.tokens}
                       showPinyin={settings.showPinyin}
-                      rtClassName="text-[0.48em] font-medium text-amber-700/80"
                     />
                   </h2>
                 );
@@ -282,7 +280,6 @@ export function ReaderPage({
             <PinyinText
               tokens={article.funFact.tokens}
               showPinyin={settings.showPinyin}
-              rtClassName="text-[0.5em] text-sky-700/80"
             />
           </p>
         </section>
