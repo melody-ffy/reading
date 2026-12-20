@@ -14,6 +14,12 @@
 
 /* Subsets for the 30 articles. Font licenses are in public/fonts. */
 @font-face {
+  font-family: WinterKaiGB;
+  src: url('/fonts/WinterKaiGB.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
   font-family: ReaderKai;
   src: url('/fonts/ReaderKai.woff2') format('woff2');
   font-display: swap;
@@ -26,9 +32,16 @@
 }
 
 .reader-text {
-  font-family: KaiTi, "楷体", "Kaiti SC", STKaiti, ReaderKai, serif;
+  font-family: KaiTi, "楷体", WinterKaiGB, "Kaiti SC", STKaiti, ReaderKai, serif;
   line-break: strict;
   font-synthesis: none;
+}
+
+/* Prefer the bundled face on touch devices, even when iOS aliases KaiTi. */
+@media (pointer: coarse) {
+  .reader-text {
+    font-family: WinterKaiGB, KaiTi, "楷体", "Kaiti SC", STKaiti, ReaderKai, serif;
+  }
 }
 
 /* Keep the syllable and character together. Let the wider one set the width. */
