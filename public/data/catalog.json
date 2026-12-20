@@ -39,6 +39,12 @@
       "name": "奇妙的数学",
       "color": "#EC4899",
       "icon": "🔢"
+    },
+    {
+      "id": "thinking",
+      "name": "思辨与视野",
+      "color": "#14B8A6",
+      "icon": "💡"
     }
   ],
   "days": [
@@ -113,6 +119,18 @@
       "coverImage": "/media/day-27/cover.jpg",
       "hasVideo": true,
       "dataFile": "/data/articles/day-27.json"
+    },
+    {
+      "day": 31,
+      "id": "day-31",
+      "categoryId": "thinking",
+      "title": "眼睛看到的，就一定是真的吗？",
+      "summary": "学会分清“事实”和“猜测”，不被自己的大脑骗到",
+      "badgeIcon": "🔍",
+      "status": "ready",
+      "coverImage": "/media/day-31/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-31.json"
     },
     {
       "day": 6,
@@ -253,6 +271,18 @@
       "coverImage": "/media/day-13/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-13.json"
+    },
+    {
+      "day": 32,
+      "id": "day-32",
+      "categoryId": "thinking",
+      "title": "去日本玩很开心，看战争电影却很生气，怎么回事？",
+      "summary": "分清过去和现在，也看懂故事背后是谁在说话",
+      "badgeIcon": "🏛️",
+      "status": "ready",
+      "coverImage": "/media/day-32/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-32.json"
     },
     {
       "day": 29,
@@ -401,6 +431,18 @@
       "coverImage": "/media/day-15/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-15.json"
+    },
+    {
+      "day": 33,
+      "id": "day-33",
+      "categoryId": "thinking",
+      "title": "大家想要的都不一样，城市怎么决定听谁的？",
+      "summary": "投票、商量和“灰色地带”里的生活智慧",
+      "badgeIcon": "⚖️",
+      "status": "ready",
+      "coverImage": "/media/day-33/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-33.json"
     },
     {
       "day": 26,
