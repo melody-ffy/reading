@@ -45,6 +45,12 @@
       "name": "思辨与视野",
       "color": "#14B8A6",
       "icon": "💡"
+    },
+    {
+      "id": "philosophy",
+      "name": "人文与哲学",
+      "color": "#D97706",
+      "icon": "🏮"
     }
   ],
   "days": [
@@ -71,6 +77,18 @@
       "coverImage": "/media/day-02/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-02.json"
+    },
+    {
+      "day": 37,
+      "id": "day-37",
+      "categoryId": "philosophy",
+      "title": "软绵绵的水，为什么能把硬邦邦的石头滴穿？",
+      "summary": "跟《道德经》学“水”的智慧：温柔和坚持也是大力量",
+      "badgeIcon": "💧",
+      "status": "ready",
+      "coverImage": "/media/day-37/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-37.json"
     },
     {
       "day": 3,
@@ -179,6 +197,18 @@
       "coverImage": "/media/day-07/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-07.json"
+    },
+    {
+      "day": 38,
+      "id": "day-38",
+      "categoryId": "philosophy",
+      "title": "好事会变坏、坏事也会变好？聊聊“变化”的秘密",
+      "summary": "从《易经》和四季轮回里，学会用长远的眼光看事情",
+      "badgeIcon": "☯️",
+      "status": "ready",
+      "coverImage": "/media/day-38/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-38.json"
     },
     {
       "day": 8,
@@ -307,6 +337,18 @@
       "coverImage": "/media/day-32/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-32.json"
+    },
+    {
+      "day": 39,
+      "id": "day-39",
+      "categoryId": "philosophy",
+      "title": "一棵长得歪歪扭扭的大树，真的“没用”吗？",
+      "summary": "听《庄子》讲大树的故事：有用还是没用，要看站在谁的角度",
+      "badgeIcon": "🌳",
+      "status": "ready",
+      "coverImage": "/media/day-39/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-39.json"
     },
     {
       "day": 29,
@@ -443,6 +485,18 @@
       "coverImage": "/media/day-25/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-25.json"
+    },
+    {
+      "day": 41,
+      "id": "day-41",
+      "categoryId": "philosophy",
+      "title": "浇水越多，小花就长得越快吗？聊聊“刚刚好”的秘密",
+      "summary": "读懂《中庸》的平衡智慧：很多好东西，并不是越多越好",
+      "badgeIcon": "🌷",
+      "status": "ready",
+      "coverImage": "/media/day-41/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-41.json"
     },
     {
       "day": 22,
