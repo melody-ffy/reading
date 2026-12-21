@@ -85,6 +85,18 @@
       "dataFile": "/data/articles/day-03.json"
     },
     {
+      "day": 34,
+      "id": "day-34",
+      "categoryId": "thinking",
+      "title": "到处都是“不许”，没有规则不是更自由吗？",
+      "summary": "规则像护栏保护大家，但生命安全永远排在最前面",
+      "badgeIcon": "🚦",
+      "status": "ready",
+      "coverImage": "/media/day-34/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-34.json"
+    },
+    {
       "day": 4,
       "id": "day-04",
       "categoryId": "science",
@@ -215,6 +227,18 @@
       "coverImage": "/media/day-10/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-10.json"
+    },
+    {
+      "day": 35,
+      "id": "day-35",
+      "categoryId": "thinking",
+      "title": "守纪律，是不是就要像小机器人一样听话？",
+      "summary": "什么时候需要齐步走，什么时候可以有自己的节奏",
+      "badgeIcon": "🎼",
+      "status": "ready",
+      "coverImage": "/media/day-35/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-35.json"
     },
     {
       "day": 9,
@@ -367,6 +391,18 @@
       "coverImage": "/media/day-14/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-14.json"
+    },
+    {
+      "day": 36,
+      "id": "day-36",
+      "categoryId": "thinking",
+      "title": "一块蛋糕怎么分才不吵架？聊聊聪明的“制度”",
+      "summary": "好制度像一台稳稳运转的小机器，不用天天靠猜和吵",
+      "badgeIcon": "🎂",
+      "status": "ready",
+      "coverImage": "/media/day-36/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-36.json"
     },
     {
       "day": 30,
