@@ -12,16 +12,10 @@
   }
 }
 
-/* Subsets for the 30 articles. Font licenses are in public/fonts. */
-@font-face {
-  font-family: WinterKaiGB;
-  src: url('/fonts/WinterKaiGB.woff2') format('woff2');
-  font-display: swap;
-}
-
+/* Full GB2312 + all-articles subset of LXGW WenKai Lite (OFL). Licenses are in public/fonts. */
 @font-face {
   font-family: ReaderKai;
-  src: url('/fonts/ReaderKai.woff2') format('woff2');
+  src: url('/fonts/ReaderKai.woff2?v=2') format('woff2');
   font-display: swap;
 }
 
@@ -32,15 +26,15 @@
 }
 
 .reader-text {
-  font-family: KaiTi, "楷体", WinterKaiGB, "Kaiti SC", STKaiti, ReaderKai, serif;
+  font-family: KaiTi, "楷体", ReaderKai, "Kaiti SC", STKaiti, serif;
   line-break: strict;
   font-synthesis: none;
 }
 
-/* Prefer the bundled face on touch devices, even when iOS aliases KaiTi. */
+/* Prefer the full-coverage LXGW WenKai Lite on touch devices (iPad/iPhone/Android). */
 @media (pointer: coarse) {
   .reader-text {
-    font-family: WinterKaiGB, KaiTi, "楷体", "Kaiti SC", STKaiti, ReaderKai, serif;
+    font-family: ReaderKai, "Kaiti SC", STKaiti, KaiTi, "楷体", serif;
   }
 }
 
