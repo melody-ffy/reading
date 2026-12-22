@@ -127,6 +127,18 @@
       "dataFile": "/data/articles/day-04.json"
     },
     {
+      "day": 40,
+      "id": "day-40",
+      "categoryId": "philosophy",
+      "title": "好朋友一定要喜欢一模一样的东西吗？",
+      "summary": "从《论语》“和而不同”里，发现不一样的精彩",
+      "badgeIcon": "🍲",
+      "status": "ready",
+      "coverImage": "/media/day-40/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-40.json"
+    },
+    {
       "day": 11,
       "id": "day-11",
       "categoryId": "space",
@@ -247,6 +259,18 @@
       "dataFile": "/data/articles/day-28.json"
     },
     {
+      "day": 42,
+      "id": "day-42",
+      "categoryId": "philosophy",
+      "title": "七年前的小宝宝和现在的我，还是同一个人吗？",
+      "summary": "从换掉的乳牙到“庄周梦蝶”，聊聊奇妙的“我是谁”",
+      "badgeIcon": "🦋",
+      "status": "ready",
+      "coverImage": "/media/day-42/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-42.json"
+    },
+    {
       "day": 10,
       "id": "day-10",
       "categoryId": "ocean",
@@ -363,6 +387,18 @@
       "dataFile": "/data/articles/day-29.json"
     },
     {
+      "day": 43,
+      "id": "day-43",
+      "categoryId": "philosophy",
+      "title": "秋天的树叶落下来，是不是就永远消失了？",
+      "summary": "借《庄子》“生死如四季”的眼光，温柔地理解生命与告别",
+      "badgeIcon": "🍂",
+      "status": "ready",
+      "coverImage": "/media/day-43/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-43.json"
+    },
+    {
       "day": 16,
       "id": "day-16",
       "categoryId": "ocean",
@@ -475,6 +511,18 @@
       }
     },
     {
+      "day": 44,
+      "id": "day-44",
+      "categoryId": "philosophy",
+      "title": "妈妈眼里的我、朋友眼里的我，哪个才是真正的“我”？",
+      "summary": "像拼图一样认识自己：每个人本来就有很多不同的侧面",
+      "badgeIcon": "🧩",
+      "status": "ready",
+      "coverImage": "/media/day-44/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-44.json"
+    },
+    {
       "day": 25,
       "id": "day-25",
       "categoryId": "society",
@@ -557,6 +605,18 @@
       "coverImage": "/media/day-24/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-24.json"
+    },
+    {
+      "day": 45,
+      "id": "day-45",
+      "categoryId": "philosophy",
+      "title": "如果一朵花永远不会谢，它还会这么好看吗？",
+      "summary": "从《易经》“生生不息”里，体会有限时光带来的珍贵",
+      "badgeIcon": "🌸",
+      "status": "ready",
+      "coverImage": "/media/day-45/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-45.json"
     }
   ]
 }
