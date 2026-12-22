@@ -12,7 +12,13 @@
   }
 }
 
-/* Full GB2312 + all-articles subset of LXGW WenKai Lite (OFL). Licenses are in public/fonts. */
+/* Full GB2312 AR PL KaitiM GB (7,574 glyphs) + LXGW WenKai Lite fallback. Licenses are in public/fonts. */
+@font-face {
+  font-family: WinterKaiGB;
+  src: url('/fonts/WinterKaiGB.woff2?v=full') format('woff2');
+  font-display: swap;
+}
+
 @font-face {
   font-family: ReaderKai;
   src: url('/fonts/ReaderKai.woff2?v=2') format('woff2');
@@ -26,15 +32,15 @@
 }
 
 .reader-text {
-  font-family: KaiTi, "楷体", ReaderKai, "Kaiti SC", STKaiti, serif;
+  font-family: KaiTi, "楷体", WinterKaiGB, "Kaiti SC", STKaiti, ReaderKai, serif;
   line-break: strict;
   font-synthesis: none;
 }
 
-/* Prefer the full-coverage LXGW WenKai Lite on touch devices (iPad/iPhone/Android). */
+/* Prefer full-coverage AR PL KaitiM GB (textbook KaiTi) on touch devices, with LXGW WenKai for rare non-GB2312 chars. */
 @media (pointer: coarse) {
   .reader-text {
-    font-family: ReaderKai, "Kaiti SC", STKaiti, KaiTi, "楷体", serif;
+    font-family: WinterKaiGB, KaiTi, "楷体", "Kaiti SC", STKaiti, ReaderKai, serif;
   }
 }
 
