@@ -51,6 +51,12 @@
       "name": "人文与哲学",
       "color": "#D97706",
       "icon": "🏮"
+    },
+    {
+      "id": "festival",
+      "name": "世界与传统节日",
+      "color": "#E11D48",
+      "icon": "🎉"
     }
   ],
   "days": [
@@ -101,6 +107,18 @@
       "coverImage": "/media/day-03/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-03.json"
+    },
+    {
+      "day": 46,
+      "id": "day-46",
+      "categoryId": "festival",
+      "title": "过年为什么要贴红春联、放鞭炮，还要吃年夜饭？",
+      "summary": "走进中国春节：从古老传说到一家人的团圆仪式",
+      "badgeIcon": "🧧",
+      "status": "ready",
+      "coverImage": "/media/day-46/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-46.json"
     },
     {
       "day": 34,
@@ -221,6 +239,18 @@
       "coverImage": "/media/day-38/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-38.json"
+    },
+    {
+      "day": 47,
+      "id": "day-47",
+      "categoryId": "festival",
+      "title": "元宵节为什么要挂灯笼、猜灯谜，还吃圆滚滚的汤圆？",
+      "summary": "新年第一个满月之夜，藏着古人最浪漫的热闹",
+      "badgeIcon": "🏮",
+      "status": "ready",
+      "coverImage": "/media/day-47/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-47.json"
     },
     {
       "day": 8,
@@ -349,6 +379,18 @@
       "coverImage": "/media/day-13/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-13.json"
+    },
+    {
+      "day": 48,
+      "id": "day-48",
+      "categoryId": "festival",
+      "title": "中秋节的月亮真的最圆吗？古人为什么要对着月亮寄思念？",
+      "summary": "天上的同一轮明月，连起了相隔千里的牵挂",
+      "badgeIcon": "🥮",
+      "status": "ready",
+      "coverImage": "/media/day-48/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-48.json"
     },
     {
       "day": 32,
@@ -483,6 +525,18 @@
       "dataFile": "/data/articles/day-36.json"
     },
     {
+      "day": 49,
+      "id": "day-49",
+      "categoryId": "festival",
+      "title": "圣诞老人原来不是一直穿红衣服？聊聊世界各地的圣诞节",
+      "summary": "同一个冬日节日，在不同国家竟然过得大不一样",
+      "badgeIcon": "🎄",
+      "status": "ready",
+      "coverImage": "/media/day-49/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-49.json"
+    },
+    {
       "day": 30,
       "id": "day-30",
       "categoryId": "math",
@@ -605,6 +659,18 @@
       "coverImage": "/media/day-24/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-24.json"
+    },
+    {
+      "day": 50,
+      "id": "day-50",
+      "categoryId": "festival",
+      "title": "感恩节为什么要吃火鸡？聊聊全世界共通的“谢谢你”",
+      "summary": "从一场秋天的丰收大餐，看懂不同文化里的感恩之心",
+      "badgeIcon": "🦃",
+      "status": "ready",
+      "coverImage": "/media/day-50/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-50.json"
     },
     {
       "day": 45,
