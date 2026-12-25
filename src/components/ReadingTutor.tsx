@@ -1,27 +1,18 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import {
-  Mic,
-  MicOff,
-  Send,
-  Volume2,
-  VolumeX,
-  X,
-  Sparkles,
-  Square,
-} from 'lucide-react';
+import { Mic, Sparkles, X } from 'lucide-react';
 import type { ArticleData } from '../types';
 
 interface ReadingTutorProps {
   article: ArticleData;
 }
 
-interface Message {
-  id: string;
+type VoicePhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'ready' | 'error';
+
+interface HistoryTurn {
   role: 'user' | 'model';
   text: string;
 }
 
-// Minimal Web Speech Recognition types for Safari/Chrome compatibility
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
 }
@@ -55,29 +46,25 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
-export function ReadingTutor({ article }: ReadingTutorProps) {
-  const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+function getAudioContextCtor(): typeof AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    AudioContext?: typeof AudioContext;
+    webkitAudioContext?: typeof AudioContext;
+  };
+  return w.AudioContext || w.webkitAudioContext || null;
+}
 
-  // Voice input state
-  const [listening, setListening] = useState(false);
-  const [speechRecSupported] = useState(() => Boolean(getSpeechRecognitionCtor()));
+export function ReadingTutor({ article }: ReadingTutorProps) {
+  const [phase, setPhase] = useState<VoicePhase>('idle');
+  const [subtitle, setSubtitle] = useState('');
+  const historyRef = useRef<HistoryTurn[]>([]);
+
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const latestTranscriptRef = useRef('');
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
 
-  // Voice output (TTS) state
-  const [autoSpeak, setAutoSpeak] = useState(true);
-  const [speakingId, setSpeakingId] = useState<string | null>(null);
-  const [ttsSupported] = useState(
-    () => typeof window !== 'undefined' && 'speechSynthesis' in window
-  );
-  const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
-  const listEndRef = useRef<HTMLDivElement | null>(null);
-
-  // Extract plain article text once per article so AI has full context
   const articlePlainText = useMemo(() => {
     const parts: string[] = [article.subtitle.text];
     for (const b of article.blocks) {
@@ -91,91 +78,105 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
     return parts.join('\n');
   }, [article]);
 
-  // Reset conversation when switching articles
-  useEffect(() => {
-    setMessages([]);
-    setInput('');
-    setErrorMsg(null);
-    setOpen(false);
-    if (ttsSupported) window.speechSynthesis.cancel();
-    setSpeakingId(null);
-    recognitionRef.current?.abort();
-    setListening(false);
-  }, [article.id, ttsSupported]);
-
-  // Pick a friendly Mandarin Chinese TTS voice
-  useEffect(() => {
-    if (!ttsSupported) return;
-    const pick = () => {
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices.length) return;
-      voiceRef.current =
-        voices.find(
-          (v) =>
-            v.lang === 'zh-CN' &&
-            /Tingting|Xiaoxiao|Meijia|Mei-Jia|Google 普通话|Microsoft/i.test(v.name)
-        ) ||
-        voices.find((v) => v.lang.toLowerCase() === 'zh-cn') ||
-        voices.find((v) => v.lang.toLowerCase().startsWith('zh')) ||
-        null;
-    };
-    pick();
-    window.speechSynthesis.onvoiceschanged = pick;
-    return () => {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.onvoiceschanged = null;
-    };
-  }, [ttsSupported]);
-
-  // Scroll to bottom when new messages arrive
-  useEffect(() => {
-    if (open) {
-      listEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  // Stop all active audio and recognition cleanly
+  const stopAudio = useCallback(() => {
+    try {
+      activeSourceRef.current?.stop();
+    } catch {
+      // ignore
     }
-  }, [messages, loading, open]);
-
-  const stopSpeaking = useCallback(() => {
-    if (!ttsSupported) return;
-    window.speechSynthesis.cancel();
-    setSpeakingId(null);
-  }, [ttsSupported]);
-
-  const speakText = useCallback(
-    (id: string, text: string) => {
-      if (!ttsSupported) return;
-      if (speakingId === id) {
-        window.speechSynthesis.cancel();
-        setSpeakingId(null);
-        return;
-      }
+    activeSourceRef.current = null;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-CN';
-      u.rate = 0.94;
-      u.pitch = 1.04;
-      if (voiceRef.current) u.voice = voiceRef.current;
-      u.onstart = () => setSpeakingId(id);
-      u.onend = () => setSpeakingId((cur) => (cur === id ? null : cur));
-      u.onerror = () => setSpeakingId((cur) => (cur === id ? null : cur));
-      setSpeakingId(id);
-      window.speechSynthesis.speak(u);
+    }
+  }, []);
+
+  const dismiss = useCallback(() => {
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    stopAudio();
+    setSubtitle('');
+    setPhase('idle');
+  }, [stopAudio]);
+
+  // Reset when switching articles or unmounting
+  useEffect(() => {
+    historyRef.current = [];
+    dismiss();
+    return () => {
+      dismiss();
+    };
+  }, [article.id, dismiss]);
+
+  // Unlock iOS Safari Web Audio inside a direct user gesture
+  const ensureAudioContext = useCallback(() => {
+    const Ctor = getAudioContextCtor();
+    if (!Ctor) return null;
+    if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+      audioCtxRef.current = new Ctor();
+    }
+    if (audioCtxRef.current.state === 'suspended') {
+      void audioCtxRef.current.resume();
+    }
+    return audioCtxRef.current;
+  }, []);
+
+  // Play 16-bit signed little-endian PCM returned by Gemini 2.5 Flash Neural TTS
+  const playPcmBase64 = useCallback(
+    async (base64: string, sampleRate: number): Promise<boolean> => {
+      const ctx = ensureAudioContext();
+      if (!ctx) return false;
+      try {
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const numSamples = Math.floor(bytes.length / 2);
+        const audioBuffer = ctx.createBuffer(1, numSamples, sampleRate);
+        const channel = audioBuffer.getChannelData(0);
+        const view = new DataView(bytes.buffer);
+        for (let i = 0; i < numSamples; i++) {
+          channel[i] = view.getInt16(i * 2, true) / 32768;
+        }
+
+        stopAudio();
+        const source = ctx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(ctx.destination);
+        activeSourceRef.current = source;
+
+        return await new Promise<boolean>((resolve) => {
+          source.onended = () => {
+            if (activeSourceRef.current === source) {
+              activeSourceRef.current = null;
+              setPhase((cur) => (cur === 'speaking' ? 'ready' : cur));
+            }
+            resolve(true);
+          };
+          setPhase('speaking');
+          source.start(0);
+        });
+      } catch {
+        return false;
+      }
     },
-    [ttsSupported, speakingId]
+    [ensureAudioContext, stopAudio]
   );
 
-  const sendQuestion = useCallback(
-    async (rawQuestion: string) => {
-      const q = rawQuestion.trim();
-      if (!q || loading) return;
+  const askGemini = useCallback(
+    async (question: string) => {
+      const q = question.trim();
+      if (!q) {
+        setPhase('ready');
+        return;
+      }
 
-      stopSpeaking();
-      setErrorMsg(null);
-      setInput('');
-
-      const userMsg: Message = { id: `u-${Date.now()}`, role: 'user', text: q };
-      const historyForApi = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
-      setMessages((prev) => [...prev, userMsg]);
-      setLoading(true);
+      setPhase('thinking');
+      setSubtitle(q);
 
       try {
         const res = await fetch('/api/ask', {
@@ -185,50 +186,71 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
             question: q,
             articleTitle: article.title.text,
             articleText: articlePlainText,
-            history: historyForApi,
+            history: historyRef.current.slice(-4),
           }),
         });
 
-        const data = (await res.json()) as { answer?: string; error?: string };
+        const data = (await res.json()) as {
+          answer?: string;
+          audioBase64?: string | null;
+          sampleRate?: number;
+          error?: string;
+        };
+
         if (!res.ok || !data.answer) {
-          throw new Error(data.error || '小书童暂时联系不上，请稍后再试');
+          throw new Error(data.error || '小书童刚刚走神了，再点话筒试试吧');
         }
 
-        const aiMsg: Message = {
-          id: `m-${Date.now()}`,
-          role: 'model',
-          text: data.answer,
-        };
-        setMessages((prev) => [...prev, aiMsg]);
+        historyRef.current = [
+          ...historyRef.current.slice(-4),
+          { role: 'user', text: q },
+          { role: 'model', text: data.answer },
+        ];
 
-        if (autoSpeak && ttsSupported) {
-          speakText(aiMsg.id, aiMsg.text);
+        setSubtitle(data.answer);
+
+        if (data.audioBase64) {
+          const played = await playPcmBase64(data.audioBase64, data.sampleRate || 24000);
+          if (played) return;
+        }
+
+        // Graceful fallback if Gemini TTS unavailable
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(data.answer);
+          u.lang = 'zh-CN';
+          u.rate = 0.94;
+          u.onstart = () => setPhase('speaking');
+          u.onend = () => setPhase((cur) => (cur === 'speaking' ? 'ready' : cur));
+          u.onerror = () => setPhase('ready');
+          setPhase('speaking');
+          window.speechSynthesis.speak(u);
+        } else {
+          setPhase('ready');
         }
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : '网络开小差了，请再试一次');
-      } finally {
-        setLoading(false);
+        setSubtitle(err instanceof Error ? err.message : '网络开小差了，点话筒再试一次吧');
+        setPhase('error');
       }
     },
-    [loading, stopSpeaking, messages, article.title.text, articlePlainText, autoSpeak, ttsSupported, speakText]
+    [article.title.text, articlePlainText, playPcmBase64]
   );
 
-  const toggleVoiceInput = () => {
-    if (listening) {
-      recognitionRef.current?.stop();
-      setListening(false);
-      return;
-    }
+  const startListening = useCallback(() => {
+    // Prime iOS Safari AudioContext inside this tap gesture!
+    ensureAudioContext();
+    stopAudio();
+    recognitionRef.current?.abort();
 
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
-      setErrorMsg('当前浏览器不支持网页直接录音，可以点输入框用键盘上的麦克风说话哦！');
+      setSubtitle('当前浏览器不支持直接语音识别，请用 Safari 或 Chrome 打开哦');
+      setPhase('error');
       return;
     }
 
-    stopSpeaking();
-    setErrorMsg(null);
     latestTranscriptRef.current = '';
+    setSubtitle('我在听呢，说吧…');
+    setPhase('listening');
 
     try {
       const rec = new Ctor();
@@ -242,269 +264,160 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
         for (let i = 0; i < e.results.length; i++) {
           combined += e.results[i][0].transcript;
         }
-        latestTranscriptRef.current = combined.trim();
-        setInput(combined.trim());
+        const trimmed = combined.trim();
+        if (trimmed) {
+          latestTranscriptRef.current = trimmed;
+          setSubtitle(trimmed);
+        }
       };
 
       rec.onerror = (e) => {
-        setListening(false);
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          setErrorMsg('请在浏览器弹窗里允许使用麦克风，或者直接打字提问哦！');
-        } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
-          setErrorMsg('没听清楚，再点一下麦克风试试吧！');
+          setSubtitle('请在弹窗里点“允许”使用麦克风哦');
+          setPhase('error');
+        } else if (e.error === 'no-speech') {
+          setSubtitle('没听到声音，点话筒再说一次吧');
+          setPhase('ready');
+        } else if (e.error !== 'aborted') {
+          setSubtitle('没听清楚，点话筒再试一次吧');
+          setPhase('error');
         }
       };
 
       rec.onend = () => {
-        setListening(false);
         const spoken = latestTranscriptRef.current;
         latestTranscriptRef.current = '';
         if (spoken) {
-          void sendQuestion(spoken);
+          void askGemini(spoken);
+        } else {
+          setPhase((cur) => (cur === 'listening' ? 'ready' : cur));
         }
       };
 
       recognitionRef.current = rec;
-      setListening(true);
       rec.start();
     } catch {
-      setListening(false);
-      setErrorMsg('启动麦克风失败，可以用输入框键盘听写提问哦！');
+      setSubtitle('麦克风启动失败，再点一次试试吧');
+      setPhase('error');
     }
+  }, [askGemini, ensureAudioContext, stopAudio]);
+
+  const handleOrbTap = () => {
+    if (phase === 'listening') {
+      // Stop listening early and submit whatever was spoken
+      recognitionRef.current?.stop();
+      return;
+    }
+    if (phase === 'thinking') return;
+    // If speaking, ready, or error: tapping orb immediately starts a new voice question!
+    startListening();
   };
 
-  const quickPrompts = [
-    '这篇文章里最神奇的地方是什么？',
-    '再给我讲一个和这篇相关的好玩冷知识吧！',
-    '如果我穿越到这个故事里，会发生什么？',
-  ];
+  // Idle state: compact glowing mic pill at bottom-right
+  if (phase === 'idle') {
+    return (
+      <button
+        type="button"
+        onClick={startListening}
+        aria-label="语音问问小书童"
+        className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 group flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white shadow-lg ring-4 ring-amber-200/70 transition hover:scale-105 active:scale-95 cursor-pointer"
+      >
+        <span className="absolute inset-0 rounded-full bg-amber-400/40 animate-ping [animation-duration:2.6s]" />
+        <Mic className="relative h-6 w-6 drop-shadow-xs" />
+      </button>
+    );
+  }
 
-  const handleClose = () => {
-    stopSpeaking();
-    recognitionRef.current?.abort();
-    setListening(false);
-    setOpen(false);
-  };
-
+  // Active Siri-style floating sparkling voice orb (no heavy chat box!)
   return (
-    <>
-      {/* Floating Kid-Friendly Ask Button */}
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-4 sm:bottom-7 sm:right-7 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-3 text-sm sm:text-base font-extrabold text-white shadow-lg ring-2 ring-white/80 transition hover:from-amber-600 hover:to-orange-600 active:scale-95 cursor-pointer"
-        >
-          <Mic className="h-5 w-5" />
-          <span>问问小书童</span>
-        </button>
-      )}
-
-      {/* Voice & Text Reading Companion Drawer */}
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4 backdrop-blur-xs"
-          onClick={handleClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label="问问小书童"
-        >
-          <div
-            className="flex h-[82vh] sm:h-[620px] w-full sm:max-w-lg flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#FFFDF9] shadow-2xl ring-1 ring-amber-900/15"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between gap-2 border-b border-amber-100 bg-gradient-to-r from-[#FFF6E5] to-[#FEF2DA] px-4 py-3.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-xl text-white shadow-xs">
-                  🦉
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-base font-extrabold text-[#2C2A25]">问问小书童</h3>
-                  <p className="truncate text-xs text-stone-500">
-                    正在陪读：《{article.title.text}》
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                {ttsSupported && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (autoSpeak) stopSpeaking();
-                      setAutoSpeak((v) => !v);
-                    }}
-                    title={autoSpeak ? '关闭自动朗读' : '开启自动朗读'}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                      autoSpeak
-                        ? 'bg-amber-500/15 text-amber-800'
-                        : 'bg-stone-100 text-stone-500'
-                    }`}
-                  >
-                    {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                    <span>{autoSpeak ? '朗读开' : '静音'}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  aria-label="关闭小书童"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-stone-500 ring-1 ring-stone-200 hover:bg-amber-50 cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5">
-              {messages.length === 0 ? (
-                <div className="space-y-4 pt-2">
-                  <div className="rounded-2xl bg-amber-50/90 p-4 text-sm sm:text-base leading-relaxed text-amber-950 ring-1 ring-amber-200/70">
-                    <div className="flex items-center gap-1.5 font-bold text-amber-800 mb-1">
-                      <Sparkles className="h-4 w-4" />
-                      <span>嗨，小探险家！</span>
-                    </div>
-                    读这篇故事时有什么好奇的问题？点下面**大麦克风**直接说话问我，或者点一个快捷问题试试吧！
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="text-xs font-semibold text-stone-400 px-1">猜你想问：</div>
-                    {quickPrompts.map((qp) => (
-                      <button
-                        key={qp}
-                        type="button"
-                        onClick={() => void sendQuestion(qp)}
-                        className="block w-full rounded-2xl bg-white px-4 py-2.5 text-left text-sm font-semibold text-stone-700 ring-1 ring-amber-900/10 transition hover:bg-amber-50 hover:text-amber-900 active:scale-[0.99] cursor-pointer"
-                      >
-                        💬 {qp}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                messages.map((m) => {
-                  const isUser = m.role === 'user';
-                  const isSpeaking = speakingId === m.id;
-                  return (
-                    <div
-                      key={m.id}
-                      className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
-                    >
-                      <div
-                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] sm:text-base leading-relaxed shadow-xs ${
-                          isUser
-                            ? 'bg-[#2C2A25] text-white rounded-br-sm'
-                            : 'bg-amber-50 text-[#2C2A25] ring-1 ring-amber-200/80 rounded-bl-sm'
-                        }`}
-                      >
-                        <p className="whitespace-pre-wrap">{m.text}</p>
-                        {!isUser && ttsSupported && (
-                          <div className="mt-2 flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() => speakText(m.id, m.text)}
-                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
-                                isSpeaking
-                                  ? 'bg-amber-500 text-white'
-                                  : 'bg-white text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100'
-                              }`}
-                            >
-                              {isSpeaking ? (
-                                <>
-                                  <Square className="h-3 w-3 fill-current" />
-                                  <span>停止</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Volume2 className="h-3.5 w-3.5" />
-                                  <span>听一遍</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-
-              {loading && (
-                <div className="flex justify-start">
-                  <div className="inline-flex items-center gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-200/80">
-                    <span className="h-2 w-2 animate-bounce rounded-full bg-amber-500" />
-                    <span className="h-2 w-2 animate-bounce rounded-full bg-amber-500 [animation-delay:0.15s]" />
-                    <span className="h-2 w-2 animate-bounce rounded-full bg-amber-500 [animation-delay:0.3s]" />
-                    <span>小书童正在想答案…</span>
-                  </div>
-                </div>
-              )}
-
-              {errorMsg && (
-                <div className="rounded-2xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
-                  {errorMsg}
-                </div>
-              )}
-
-              <div ref={listEndRef} />
-            </div>
-
-            {/* Bottom Input & Big Voice Button */}
-            <div className="border-t border-amber-100 bg-[#FAF6EE] px-3.5 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]">
-              {listening && (
-                <div className="mb-2 flex items-center justify-center gap-2 rounded-full bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 animate-pulse">
-                  <span className="h-2 w-2 rounded-full bg-rose-500" />
-                  <span>正在听你说话…说完会自动提问（点红色按钮结束）</span>
-                </div>
-              )}
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void sendQuestion(input);
-                }}
-                className="flex items-center gap-2"
-              >
-                {speechRecSupported && (
-                  <button
-                    type="button"
-                    onClick={toggleVoiceInput}
-                    disabled={loading}
-                    aria-label={listening ? '停止录音' : '点击说话提问'}
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white shadow-sm transition active:scale-90 cursor-pointer ${
-                      listening
-                        ? 'bg-rose-500 animate-pulse ring-4 ring-rose-200'
-                        : 'bg-gradient-to-br from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600'
-                    }`}
-                  >
-                    {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
-                  </button>
-                )}
-
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={listening ? '正在听你说话…' : '点左边麦克风说话，或在这里打字提问'}
-                  disabled={loading}
-                  className="h-12 flex-1 rounded-full bg-white px-4 text-sm sm:text-base text-[#2C2A25] ring-1 ring-stone-200 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                />
-
-                <button
-                  type="submit"
-                  disabled={loading || !input.trim()}
-                  aria-label="发送问题"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#2C2A25] text-white transition hover:bg-stone-800 disabled:opacity-35 active:scale-90 cursor-pointer"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
-              </form>
-            </div>
-          </div>
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      {/* Lightweight translucent floating subtitle pill */}
+      {subtitle && (
+        <div className="pointer-events-auto mb-4 max-w-md rounded-2xl bg-[#1E1B18]/82 px-4 py-2.5 text-center text-sm sm:text-base font-medium leading-relaxed text-amber-50 shadow-xl backdrop-blur-md ring-1 ring-white/15 animate-pop-in">
+          {subtitle}
         </div>
       )}
-    </>
+
+      {/* Siri-style Big Sparkling Voice Orb + Close Button */}
+      <div className="pointer-events-auto relative flex items-center justify-center">
+        {/* Expanding ambient aura rings */}
+        <span
+          className={`absolute h-32 w-32 rounded-full blur-md transition-all duration-500 ${
+            phase === 'listening'
+              ? 'bg-gradient-to-tr from-amber-400/55 via-orange-400/45 to-rose-400/55 animate-pulse scale-110'
+              : phase === 'thinking'
+              ? 'bg-gradient-to-tr from-sky-400/50 via-violet-400/45 to-amber-300/50 animate-spin [animation-duration:3s] scale-105'
+              : phase === 'speaking'
+              ? 'bg-gradient-to-tr from-emerald-400/50 via-amber-400/50 to-orange-400/50 animate-pulse scale-115'
+              : 'bg-amber-400/25 scale-95'
+          }`}
+        />
+
+        {phase === 'listening' && (
+          <span className="absolute h-28 w-28 rounded-full border-2 border-amber-300/70 animate-ping [animation-duration:1.5s]" />
+        )}
+
+        {/* Main Sparkling Orb Button */}
+        <button
+          type="button"
+          onClick={handleOrbTap}
+          aria-label={
+            phase === 'listening'
+              ? '点击结束说话'
+              : phase === 'speaking'
+              ? '点击打断并继续提问'
+              : '点击说话提问'
+          }
+          className={`relative flex h-24 w-24 items-center justify-center rounded-full text-white shadow-2xl ring-4 ring-white/85 transition-transform active:scale-95 cursor-pointer ${
+            phase === 'listening'
+              ? 'bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500'
+              : phase === 'thinking'
+              ? 'bg-gradient-to-br from-sky-400 via-indigo-500 to-violet-500'
+              : phase === 'speaking'
+              ? 'bg-gradient-to-br from-emerald-400 via-teal-500 to-sky-500'
+              : 'bg-gradient-to-br from-amber-400 to-orange-500'
+          }`}
+        >
+          {/* Floating sparkle accents */}
+          <Sparkles className="absolute -right-1 -top-1 h-6 w-6 text-amber-200 drop-shadow animate-bounce [animation-duration:1.8s]" />
+
+          {phase === 'speaking' ? (
+            /* Animated Siri-like voice waveform bars while Gemini Orus speaks */
+            <div className="flex items-center gap-1.5 h-9">
+              <span className="w-1.5 rounded-full bg-white siri-bar-1" />
+              <span className="w-1.5 rounded-full bg-white siri-bar-2" />
+              <span className="w-1.5 rounded-full bg-white siri-bar-3" />
+              <span className="w-1.5 rounded-full bg-white siri-bar-2" />
+              <span className="w-1.5 rounded-full bg-white siri-bar-1" />
+            </div>
+          ) : phase === 'thinking' ? (
+            <div className="h-9 w-9 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+          ) : (
+            <Mic className="h-10 w-10 drop-shadow" />
+          )}
+        </button>
+
+        {/* Small Close Button */}
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="关闭语音助手"
+          className="absolute -right-12 flex h-9 w-9 items-center justify-center rounded-full bg-[#1E1B18]/75 text-white shadow-md backdrop-blur-md ring-1 ring-white/20 transition hover:bg-[#1E1B18] active:scale-90 cursor-pointer"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Tiny status hint */}
+      <span className="mt-2 rounded-full bg-[#1E1B18]/65 px-3 py-0.5 text-[11px] font-semibold text-amber-100 backdrop-blur-sm">
+        {phase === 'listening'
+          ? '正在倾听…说完自动回答'
+          : phase === 'thinking'
+          ? '小书童正在思考…'
+          : phase === 'speaking'
+          ? '回答中 · 点话筒可继续提问'
+          : '点大话筒继续说话'}
+      </span>
+    </div>
   );
 }

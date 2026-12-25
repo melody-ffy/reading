@@ -10,20 +10,85 @@ interface AskRequestBody {
   history?: ChatTurn[];
 }
 
-const MODELS = [
+const TEXT_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
   'gemini-3-flash-preview',
   'gemini-flash-latest',
 ];
 
-const SYSTEM_PROMPT = `你是「小书童」，一位温柔、博学、充满好奇心的中文阅读伴读老师，专门陪伴 7 岁孩子阅读科普、人文、山海经和少年侦探故事。
+const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+const TTS_VOICE = 'Orus';
+
+const SYSTEM_PROMPT = `你是「小书童」，一位温柔、自然、充满好奇心的中文伴读大朋友，专门陪伴 7 岁孩子阅读科普、人文、山海经和少年侦探故事。
 请严格遵守以下要求：
-1. 优先结合孩子当前正在读的这篇文章内容来解答问题；如果是延伸百科问题，也可以生动科普。
-2. 用 7 岁孩子一听就懂的温暖口语回答，多打生活里常见的小比方。
-3. 每次回答控制在 3 到 5 句话（约 70 到 150 字），简短好听、不啰嗦。
-4. 绝对不要使用任何 Markdown 格式符号（不要出现星号 *、井号 #、列表横杠 - 等），输出干净的纯中文自然段落，方便直接语音朗读。
-5. 保持温暖、安全、正向的童书氛围；回答完可以轻轻抛一个简短有趣的小联想，鼓励孩子继续观察或发问。`;
+1. 结合孩子当前正在读的这篇文章内容来解答问题；如果是延伸百科问题，也可以生动有趣地解答。
+2. 用 7 岁孩子一听就懂的温暖自然口语回答，像面对面聊天一样亲切，多打生活里常见的小比方。
+3. 每次回答控制在 2 到 4 句话（约 50 到 100 字），简短好听、不啰嗦。
+4. 绝对不要使用任何 Markdown 格式符号（不要出现星号 *、井号 #、括号注释等），输出干净的纯中文口语，方便直接语音播报。
+5. 保持温暖、安全、正向的童书氛围。`;
+
+async function synthesizeGeminiSpeech(
+  apiKey: string,
+  text: string
+): Promise<{ audioBase64: string; sampleRate: number } | null> {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: `请用温暖、自然、亲切、像好朋友给7岁小朋友讲故事一样的柔和中文语气朗读下面这段话：\n${text}`,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: TTS_VOICE,
+                },
+              },
+            },
+          },
+        }),
+      }
+    );
+
+    if (!res.ok) {
+      console.warn(`[api/ask] TTS returned ${res.status}`);
+      return null;
+    }
+
+    const data = (await res.json()) as {
+      candidates?: {
+        content?: {
+          parts?: { inlineData?: { mimeType?: string; data?: string } }[];
+        };
+      }[];
+    };
+
+    const inline = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    if (!inline?.data) return null;
+
+    const rateMatch = inline.mimeType?.match(/rate=(\d+)/);
+    const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+    return { audioBase64: inline.data, sampleRate };
+  } catch (err) {
+    console.warn('[api/ask] TTS error:', err);
+    return null;
+  }
+}
 
 export async function POST(request: Request): Promise<Response> {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -43,12 +108,12 @@ export async function POST(request: Request): Promise<Response> {
 
   const question = (body.question || '').trim();
   if (!question) {
-    return Response.json({ error: '请先说出或输入你的问题哦！' }, { status: 400 });
+    return Response.json({ error: '没听清楚，请再说一次哦！' }, { status: 400 });
   }
 
   const articleTitle = (body.articleTitle || '').slice(0, 120);
-  const articleText = (body.articleText || '').slice(0, 3000);
-  const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+  const articleText = (body.articleText || '').slice(0, 2600);
+  const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
 
   const contents: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
 
@@ -63,7 +128,7 @@ export async function POST(request: Request): Promise<Response> {
     });
     contents.push({
       role: 'model',
-      parts: [{ text: '好的，我已经认真读完这篇故事啦！小朋友有什么好奇的问题尽管问我吧。' }],
+      parts: [{ text: '好的，我已经读完这篇故事啦！有什么问题尽管问我。' }],
     });
   }
 
@@ -71,14 +136,14 @@ export async function POST(request: Request): Promise<Response> {
     if ((turn.role === 'user' || turn.role === 'model') && typeof turn.text === 'string' && turn.text.trim()) {
       contents.push({
         role: turn.role,
-        parts: [{ text: turn.text.slice(0, 600) }],
+        parts: [{ text: turn.text.slice(0, 400) }],
       });
     }
   }
 
   contents.push({
     role: 'user',
-    parts: [{ text: question.slice(0, 400) }],
+    parts: [{ text: question.slice(0, 300) }],
   });
 
   const payload = {
@@ -88,13 +153,14 @@ export async function POST(request: Request): Promise<Response> {
     contents,
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 320,
+      maxOutputTokens: 240,
     },
   };
 
-  let lastError = '小书童刚刚走神了，请再问一次吧！';
+  let cleanAnswer = '';
+  let lastError = '小书童刚刚走神了，再点话筒问一次吧！';
 
-  for (const model of MODELS) {
+  for (const model of TEXT_MODELS) {
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -109,10 +175,8 @@ export async function POST(request: Request): Promise<Response> {
       );
 
       if (!res.ok) {
-        const errText = await res.text();
-        lastError = `模型暂时忙碌 (${res.status})`;
+        lastError = `小书童暂时忙碌 (${res.status})`;
         if (res.status === 404 || res.status === 429 || res.status >= 500) {
-          console.warn(`[api/ask] ${model} returned ${res.status}: ${errText.slice(0, 200)}`);
           continue;
         }
         break;
@@ -121,21 +185,29 @@ export async function POST(request: Request): Promise<Response> {
       const data = (await res.json()) as {
         candidates?: { content?: { parts?: { text?: string }[] } }[];
       };
-      const rawAnswer =
+      const raw =
         data.candidates?.[0]?.content?.parts
           ?.map((p) => p.text || '')
           .join('')
           .trim() || '';
 
-      if (rawAnswer) {
-        // Strip any stray markdown symbols for clean TTS playback
-        const cleanAnswer = rawAnswer.replace(/[*#_`~]/g, '').trim();
-        return Response.json({ answer: cleanAnswer, model });
+      if (raw) {
+        cleanAnswer = raw.replace(/[*#_`~]/g, '').trim();
+        break;
       }
     } catch (err) {
       lastError = err instanceof Error ? err.message : '网络连接失败';
     }
   }
 
-  return Response.json({ error: lastError }, { status: 502 });
+  if (!cleanAnswer) {
+    return Response.json({ error: lastError }, { status: 502 });
+  }
+
+  const tts = await synthesizeGeminiSpeech(apiKey, cleanAnswer);
+  return Response.json({
+    answer: cleanAnswer,
+    audioBase64: tts?.audioBase64 ?? null,
+    sampleRate: tts?.sampleRate ?? 24000,
+  });
 }
