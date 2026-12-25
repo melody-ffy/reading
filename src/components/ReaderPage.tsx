@@ -9,6 +9,7 @@ import {
 import type { ArticleData, FontSizeKey, ReaderSettings } from '../types';
 import { PinyinText } from './PinyinText';
 import { MediaCard } from './MediaCard';
+import { ReadingTutor } from './ReadingTutor';
 
 interface ReaderPageProps {
   article: ArticleData;
@@ -269,6 +270,8 @@ export function ReaderPage({
           )}
         </section>
       </main>
+
+      <ReadingTutor article={article} />
     </div>
   );
 }

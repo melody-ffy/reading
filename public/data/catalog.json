@@ -63,9 +63,27 @@
       "name": "山海经奇遇",
       "color": "#0F766E",
       "icon": "🐉"
+    },
+    {
+      "id": "holmes",
+      "name": "少年福尔摩斯",
+      "color": "#B45309",
+      "icon": "🕵️"
     }
   ],
   "days": [
+    {
+      "day": 57,
+      "id": "day-57",
+      "categoryId": "holmes",
+      "title": "福尔摩斯①：圣诞肥鹅肚子里的蓝宝石",
+      "summary": "只看一顶旧帽子，大侦探竟然猜出了主人的好多秘密！",
+      "badgeIcon": "💎",
+      "status": "ready",
+      "coverImage": "/media/day-57/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-57.json"
+    },
     {
       "day": 51,
       "id": "day-51",
@@ -125,6 +143,18 @@
       "coverImage": "/media/day-03/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-03.json"
+    },
+    {
+      "day": 58,
+      "id": "day-58",
+      "categoryId": "holmes",
+      "title": "福尔摩斯②：红发会的奇怪高薪工作",
+      "summary": "天上真的会掉馅饼吗？看福尔摩斯靠手杖敲地识破地道阴谋",
+      "badgeIcon": "🔍",
+      "status": "ready",
+      "coverImage": "/media/day-58/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-58.json"
     },
     {
       "day": 46,
