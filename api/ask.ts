@@ -152,7 +152,6 @@ export async function POST(request: Request): Promise<Response> {
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 140,
-      thinkingConfig: { thinkingBudget: 0 },
     },
   };
 
