@@ -289,16 +289,19 @@ export function ReadingTutor({ article, variant = 'floating' }: ReadingTutorProp
   if (phase === 'idle') {
     if (variant === 'inline') {
       return (
-        <button
-          type="button"
-          onClick={() => void startLiveSession()}
-          aria-label="实时语音问问小书童"
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-5 py-2.5 text-sm sm:text-base font-extrabold text-white shadow-md ring-2 ring-amber-200/80 transition hover:scale-[1.02] hover:shadow-lg active:scale-95 cursor-pointer"
-        >
-          <Mic className="h-5 w-5 drop-shadow-xs" />
-          <span>点我问问小书童</span>
-          <Sparkles className="h-4 w-4 text-amber-100" />
-        </button>
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void startLiveSession()}
+            aria-label="实时语音问问小书童"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-5 py-2.5 text-sm sm:text-base font-extrabold text-white shadow-md ring-2 ring-amber-200/80 transition hover:scale-[1.02] hover:shadow-lg active:scale-95 cursor-pointer"
+          >
+            <Mic className="h-5 w-5 drop-shadow-xs" />
+            <span>点我问问小书童</span>
+            <Sparkles className="h-4 w-4 text-amber-100" />
+          </button>
+          <span className="text-xs font-medium text-stone-400">Gemini Live</span>
+        </div>
       );
     }
 
