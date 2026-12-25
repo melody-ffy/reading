@@ -3,7 +3,8 @@ import { Mic, MicOff, Sparkles, X } from 'lucide-react';
 import type { ArticleData } from '../types';
 
 interface ReadingTutorProps {
-  article: ArticleData;
+  article?: ArticleData;
+  variant?: 'floating' | 'inline';
 }
 
 type LivePhase = 'idle' | 'connecting' | 'listening' | 'speaking' | 'muted' | 'error';
@@ -28,7 +29,7 @@ interface WebRTCTransportLike {
   close?: () => void;
 }
 
-export function ReadingTutor({ article }: ReadingTutorProps) {
+export function ReadingTutor({ article, variant = 'floating' }: ReadingTutorProps) {
   const [phase, setPhase] = useState<LivePhase>('idle');
   const [subtitle, setSubtitle] = useState('');
   const [muted, setMuted] = useState(false);
@@ -40,6 +41,7 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
   const activeRunIdRef = useRef(0);
 
   const articlePlainText = useMemo(() => {
+    if (!article) return '';
     const parts: string[] = [article.subtitle.text];
     for (const b of article.blocks) {
       if (b.type === 'paragraph' || b.type === 'subheading') {
@@ -98,7 +100,7 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
     return () => {
       disconnect();
     };
-  }, [article.id, disconnect]);
+  }, [article?.id, disconnect]);
 
   const startLiveSession = useCallback(async () => {
     const runId = ++activeRunIdRef.current;
@@ -140,7 +142,7 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            articleTitle: article.title.text,
+            articleTitle: article?.title.text || '',
             articleText: articlePlainText,
           }),
         }),
@@ -260,7 +262,7 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
       }
       setPhase('error');
     }
-  }, [article.title.text, articlePlainText]);
+  }, [article?.title.text, articlePlainText]);
 
   const handleOrbTap = () => {
     if (phase === 'connecting') return;
@@ -283,8 +285,23 @@ export function ReadingTutor({ article }: ReadingTutorProps) {
     setSubtitle(nextMuted ? '麦克风已静音，点一下继续说' : '我在听呢，说吧…');
   };
 
-  // Idle state: compact glowing mic button at bottom-right
+  // Idle state: inline button (under HomePage title) or compact floating mic (in ReaderPage)
   if (phase === 'idle') {
+    if (variant === 'inline') {
+      return (
+        <button
+          type="button"
+          onClick={() => void startLiveSession()}
+          aria-label="实时语音问问小书童"
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-5 py-2.5 text-sm sm:text-base font-extrabold text-white shadow-md ring-2 ring-amber-200/80 transition hover:scale-[1.02] hover:shadow-lg active:scale-95 cursor-pointer"
+        >
+          <Mic className="h-5 w-5 drop-shadow-xs" />
+          <span>点我问问小书童</span>
+          <Sparkles className="h-4 w-4 text-amber-100" />
+        </button>
+      );
+    }
+
     return (
       <button
         type="button"

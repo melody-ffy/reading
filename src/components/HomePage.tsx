@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { CatalogData, CatalogDay, Category } from '../types';
 import { getLocalDateKey } from '../hooks/useReadingProgress';
+import { ReadingTutor } from './ReadingTutor';
 
 interface HomePageProps {
   catalog: CatalogData;
@@ -156,6 +157,7 @@ export function HomePage({
               <p className="mt-2 text-sm sm:text-base text-stone-600">
                 {catalog.subtitle}
               </p>
+              <ReadingTutor variant="inline" />
             </div>
 
             {/* Real Monthly Check-in Calendar Card */}
