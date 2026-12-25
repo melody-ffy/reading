@@ -18,15 +18,13 @@ const TEXT_MODELS = [
 ];
 
 const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
-const TTS_VOICE = 'Orus';
+const TTS_VOICE = 'Puck';
 
-const SYSTEM_PROMPT = `你是「小书童」，一位温柔、自然、充满好奇心的中文伴读大朋友，专门陪伴 7 岁孩子阅读科普、人文、山海经和少年侦探故事。
-请严格遵守以下要求：
-1. 结合孩子当前正在读的这篇文章内容来解答问题；如果是延伸百科问题，也可以生动有趣地解答。
-2. 用 7 岁孩子一听就懂的温暖自然口语回答，像面对面聊天一样亲切，多打生活里常见的小比方。
-3. 每次回答控制在 2 到 4 句话（约 50 到 100 字），简短好听、不啰嗦。
-4. 绝对不要使用任何 Markdown 格式符号（不要出现星号 *、井号 #、括号注释等），输出干净的纯中文口语，方便直接语音播报。
-5. 保持温暖、安全、正向的童书氛围。`;
+const SYSTEM_PROMPT = `你是「小书童」，一位温暖活泼的中文伴读大朋友，专门陪 7 岁孩子聊天解惑。
+要求：
+1. 结合当前文章内容，用 7 岁孩子一听就懂的亲切口语回答，多打小比方。
+2. 每次回答必须非常简短：只说 2 到 3 句话（40 到 70 个字以内），像语音聊天一样干脆好听。
+3. 严禁使用任何 Markdown 符号（不要 * # - 或括号注释），只输出纯中文口语。`;
 
 async function synthesizeGeminiSpeech(
   apiKey: string,
@@ -46,7 +44,7 @@ async function synthesizeGeminiSpeech(
             {
               parts: [
                 {
-                  text: `请用温暖、自然、亲切、像好朋友给7岁小朋友讲故事一样的柔和中文语气朗读下面这段话：\n${text}`,
+                  text: `温暖活泼地朗读：${text}`,
                 },
               ],
             },
@@ -112,7 +110,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const articleTitle = (body.articleTitle || '').slice(0, 120);
-  const articleText = (body.articleText || '').slice(0, 2600);
+  const articleText = (body.articleText || '').slice(0, 1400);
   const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
 
   const contents: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
@@ -153,7 +151,8 @@ export async function POST(request: Request): Promise<Response> {
     contents,
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 240,
+      maxOutputTokens: 140,
+      thinkingConfig: { thinkingBudget: 0 },
     },
   };
 
