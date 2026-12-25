@@ -163,6 +163,18 @@
       "dataFile": "/data/articles/day-04.json"
     },
     {
+      "day": 52,
+      "id": "day-52",
+      "categoryId": "shanhai",
+      "title": "山海经②：青丘山寻宝！长翅膀的怪鱼和九尾狐",
+      "summary": "继续沿着《南山经》向东走，遇见会冬眠的鯥鱼、九尾绵羊和九尾狐",
+      "badgeIcon": "🦊",
+      "status": "ready",
+      "coverImage": "/media/day-52/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-52.json"
+    },
+    {
       "day": 40,
       "id": "day-40",
       "categoryId": "philosophy",
@@ -269,6 +281,18 @@
       "coverImage": "/media/day-47/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-47.json"
+    },
+    {
+      "day": 53,
+      "id": "day-53",
+      "categoryId": "shanhai",
+      "title": "山海经③：穿过南山！遇见大水预报员长右和凤凰",
+      "summary": "走完《南山经》的最后几座神山，看狸力挖土、长右预警，还有五彩凤凰起舞",
+      "badgeIcon": "🦚",
+      "status": "ready",
+      "coverImage": "/media/day-53/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-53.json"
     },
     {
       "day": 8,
