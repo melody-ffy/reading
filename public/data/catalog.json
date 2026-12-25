@@ -57,9 +57,27 @@
       "name": "世界与传统节日",
       "color": "#E11D48",
       "icon": "🎉"
+    },
+    {
+      "id": "shanhai",
+      "name": "山海经奇遇",
+      "color": "#0F766E",
+      "icon": "🐉"
     }
   ],
   "days": [
+    {
+      "day": 51,
+      "id": "day-51",
+      "categoryId": "shanhai",
+      "title": "山海经①：出发！招摇山里的神奇草木与白耳狌狌",
+      "summary": "翻开《南山经》第一页，认识吃不饿的祝余、不迷路的迷毂和虎纹鹿蜀",
+      "badgeIcon": "🐉",
+      "status": "ready",
+      "coverImage": "/media/day-51/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-51.json"
+    },
     {
       "day": 1,
       "id": "day-01",
