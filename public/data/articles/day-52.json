@@ -1430,7 +1430,7 @@
     {
       "id": "d52-m2",
       "type": "media",
-      "mediaKind": "image",
+      "mediaKind": "video_or_image",
       "imageUrl": "/media/day-52/scene-02.jpg",
       "caption": {
         "text": "长着牛尾巴和一对小翅膀的奇鱼“鯥”，在夏天苏醒跃出碧绿的水潭",
@@ -1556,7 +1556,8 @@
             "p": "tán"
           }
         ]
-      }
+      },
+      "videoUrl": "/media/day-52/scene-02-web.mp4"
     },
     {
       "id": "d52-h2",

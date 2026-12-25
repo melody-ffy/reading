@@ -395,6 +395,18 @@
       }
     },
     {
+      "day": 54,
+      "id": "day-54",
+      "categoryId": "shanhai",
+      "title": "山海经④：踏入西山！华山六翅大蛇肥遗和防火赤鷩",
+      "summary": "开启《西山经》大冒险：拜访真实存在的华山，认识羬羊、肥遗和豪彘",
+      "badgeIcon": "⛰️",
+      "status": "ready",
+      "coverImage": "/media/day-54/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-54.json"
+    },
+    {
       "day": 18,
       "id": "day-18",
       "categoryId": "science",
@@ -527,6 +539,18 @@
       "dataFile": "/data/articles/day-23.json"
     },
     {
+      "day": 55,
+      "id": "day-55",
+      "categoryId": "shanhai",
+      "title": "山海经⑤：飞向昆仑山！比翼鸟、单腿毕方和天帝花园",
+      "summary": "穿过崇吾山和章莪山，终于抵达万山之祖昆仑之丘",
+      "badgeIcon": "🔥",
+      "status": "ready",
+      "coverImage": "/media/day-55/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-55.json"
+    },
+    {
       "day": 21,
       "id": "day-21",
       "categoryId": "science",
@@ -653,6 +677,18 @@
       "coverImage": "/media/day-22/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-22.json"
+    },
+    {
+      "day": 56,
+      "id": "day-56",
+      "categoryId": "shanhai",
+      "title": "山海经⑥：拜访西王母！爱跳舞的萌兽帝江和日落之山",
+      "summary": "走完《西山经》最奇幻的终点：认识飒爽的西王母、圆滚滚的帝江和崦嵫山",
+      "badgeIcon": "🌅",
+      "status": "ready",
+      "coverImage": "/media/day-56/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-56.json"
     },
     {
       "day": 15,
