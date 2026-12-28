@@ -1,9 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#FFF7E6"/>
-  <rect x="44" y="44" width="424" height="424" rx="84" fill="#FDE68A" opacity="0.45"/>
-  <path d="M120 160c0-22 18-40 40-40h76c16 0 30 9 36 22 6-13 20-22 36-22h44c22 0 40 18 40 40v188c0 18-14 32-32 32h-52c-16 0-30 8-36 20-6-12-20-20-36-20h-84c-18 0-32-14-32-32V160z" fill="#F59E0B"/>
-  <path d="M144 164c0-11 9-20 20-20h72c11 0 20 9 20 20v184c-10-6-22-10-36-10h-56c-11 0-20-9-20-20V164z" fill="#FFFBEB"/>
-  <path d="M256 164c0-11 9-20 20-20h72c11 0 20 9 20 20v154c0 11-9 20-20 20h-56c-14 0-26 4-36 10V164z" fill="#FEF3C7"/>
-  <circle cx="372" cy="136" r="44" fill="#0EA5E9"/>
-  <text x="372" y="152" text-anchor="middle" font-size="44" font-family="sans-serif">✨</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#60DC9E"/>
+      <stop offset="52%" stop-color="#2BB673"/>
+      <stop offset="100%" stop-color="#178D59"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="0.22" cy="0.16" r="0.65">
+      <stop offset="0%" stop-color="#D9FFE9" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#D9FFE9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="85%" stop-color="#F7FFFA"/>
+      <stop offset="100%" stop-color="#DCF2E6"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E2F5EB"/>
+      <stop offset="15%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4FDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg3)"/>
+  <rect width="512" height="512" fill="url(#glow3)"/>
+  <!-- Soft back book cover layer -->
+  <rect x="88" y="160" width="336" height="236" rx="40" fill="#FFFFFF" opacity="0.28"/>
+  <!-- Soft drop shadow -->
+  <path d="M 102 162 Q 180 144 256 176 Q 332 144 410 162 L 410 368 Q 332 350 256 382 Q 180 350 102 368 Z" fill="#0B5936" opacity="0.22" transform="translate(4 14)"/>
+  <!-- Left open page -->
+  <path d="M 98 156 Q 178 138 256 172 L 256 376 Q 178 342 98 360 Q 92 361 92 354 L 92 164 Q 92 157 98 156 Z" fill="url(#pageL)"/>
+  <!-- Right open page -->
+  <path d="M 414 156 Q 334 138 256 172 L 256 376 Q 334 342 414 360 Q 420 361 420 354 L 420 164 Q 420 157 414 156 Z" fill="url(#pageR)"/>
+  <!-- Center spine crease -->
+  <line x1="256" y1="172" x2="256" y2="376" stroke="#B9E3CC" stroke-width="3"/>
+  <!-- Minimalist page lines on left page -->
+  <rect x="128" y="212" width="90" height="12" rx="6" fill="#B8E6CD"/>
+  <rect x="128" y="242" width="76" height="12" rx="6" fill="#CBEEDB"/>
+  <rect x="128" y="272" width="84" height="12" rx="6" fill="#CBEEDB"/>
+  <!-- Minimalist page lines on right page -->
+  <rect x="294" y="242" width="86" height="12" rx="6" fill="#CBEEDB"/>
+  <rect x="294" y="272" width="72" height="12" rx="6" fill="#CBEEDB"/>
+  <!-- Warm golden bookmark ribbon on right page -->
+  <path d="M 326 146 L 368 146 L 368 222 L 347 204 L 326 222 Z" fill="#FFB347"/>
+  
+  <path d="M 404 92 Q 408 118 434 122 Q 408 126 404 152 Q 400 126 374 122 Q 400 118 404 92 Z" fill="#FFFFFF" opacity="0.92"/>
+  <circle cx="364" cy="96" r="7" fill="#FFFFFF" opacity="0.55"/>
+
 </svg>
