@@ -791,6 +791,166 @@
       "coverImage": "/media/day-45/cover.jpg",
       "hasVideo": false,
       "dataFile": "/data/articles/day-45.json"
+    },
+    {
+      "day": 59,
+      "id": "day-59",
+      "categoryId": "shanhai",
+      "title": "山海经⑦：走进《北山经》！精卫填海与拿尾巴当枕头的独眼豹",
+      "summary": "一路向北翻越崇山峻岭，认识最执着的小花鸟精卫、会滑翔的耳鼠和反差萌诸犍",
+      "badgeIcon": "🐦",
+      "status": "ready",
+      "coverImage": "/media/day-59/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-59.json",
+      "badge": {
+        "icon": "🐦",
+        "name": "北海精卫使"
+      }
+    },
+    {
+      "day": 60,
+      "id": "day-60",
+      "categoryId": "shanhai",
+      "title": "山海经⑧：冰封北海边！十个身子的奇鱼和自带翅膀的天马",
+      "summary": "走完《北山经》后半段：认识一头十身的何罗鱼、避凶小孟槐和腾云天马",
+      "badgeIcon": "🐎",
+      "status": "ready",
+      "coverImage": "/media/day-60/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-60.json",
+      "badge": {
+        "icon": "🐎",
+        "name": "北海寻马客"
+      }
+    },
+    {
+      "day": 61,
+      "id": "day-61",
+      "categoryId": "shanhai",
+      "title": "山海经⑨：面朝大海的《东山经》！发光飞鱼、九尾神羊和丰收小猪",
+      "summary": "一路向东吹着海风前行，认识成群飞跃海面的文鳐鱼和带来好收成的当康",
+      "badgeIcon": "🐟",
+      "status": "ready",
+      "coverImage": "/media/day-61/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-61.json",
+      "badge": {
+        "icon": "🐟",
+        "name": "东海丰收官"
+      }
+    },
+    {
+      "day": 62,
+      "id": "day-62",
+      "categoryId": "shanhai",
+      "title": "山海经⑩：走进《中山经》！会修堤坝的小土拨鼠和两千岁神狐",
+      "summary": "来到大地正中央的群山：认识土木工程师狸力、忘忧帝休树和长寿乘黄",
+      "badgeIcon": "🦊",
+      "status": "ready",
+      "coverImage": "/media/day-62/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-62.json",
+      "badge": {
+        "icon": "🦊",
+        "name": "中原寻宝师"
+      }
+    },
+    {
+      "day": 63,
+      "id": "day-63",
+      "categoryId": "shanhai",
+      "title": "山海经⑪：五藏山经大收官！青要山神、忘忧瑶草和洞庭女神",
+      "summary": "走完《中山经》最浪漫的终点：拜访戴耳环的武罗神、姑媱山瑶草与洞庭之山",
+      "badgeIcon": "🌿",
+      "status": "ready",
+      "coverImage": "/media/day-63/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-63.json",
+      "badge": {
+        "icon": "🌿",
+        "name": "五山收官者"
+      }
+    },
+    {
+      "day": 64,
+      "id": "day-64",
+      "categoryId": "shanhai",
+      "title": "山海经⑫：扬帆出海！长翅膀的羽民国和造出飞车的奇肱国",
+      "summary": "走进《海外南经》与《海外西经》，拜访古人想象中最奇妙的远方国度",
+      "badgeIcon": "🪽",
+      "status": "ready",
+      "coverImage": "/media/day-64/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-64.json",
+      "badge": {
+        "icon": "🪽",
+        "name": "海外航海家"
+      }
+    },
+    {
+      "day": 65,
+      "id": "day-65",
+      "categoryId": "shanhai",
+      "title": "山海经⑬：夸父追日、君子国和住着十个太阳的扶桑巨树",
+      "summary": "纵览《海外北经》与《海外东经》：致敬勇敢的夸父，探访好让不争的君子国",
+      "badgeIcon": "☀️",
+      "status": "ready",
+      "coverImage": "/media/day-65/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-65.json",
+      "badge": {
+        "icon": "☀️",
+        "name": "扶桑追日者"
+      }
+    },
+    {
+      "day": 66,
+      "id": "day-66",
+      "categoryId": "shanhai",
+      "title": "山海经⑭：走进《海内经》！连接天地的建木天梯和九头守门神兽",
+      "summary": "探索四海之内的核心秘境：寻找正午无影的建木、昆仑门卫开明兽与息壤",
+      "badgeIcon": "🌳",
+      "status": "ready",
+      "coverImage": "/media/day-66/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-66.json",
+      "badge": {
+        "icon": "🌳",
+        "name": "建木登天客"
+      }
+    },
+    {
+      "day": 67,
+      "id": "day-67",
+      "categoryId": "shanhai",
+      "title": "山海经⑮：踏入《大荒经》！睁眼白天的烛龙与浴日浴月的女神",
+      "summary": "走进上古创世神话：认识掌管昼夜四季的烛龙，以及守护太阳和月亮的羲和与常羲",
+      "badgeIcon": "🐉",
+      "status": "ready",
+      "coverImage": "/media/day-67/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-67.json",
+      "badge": {
+        "icon": "🐉",
+        "name": "大荒星月使"
+      }
+    },
+    {
+      "day": 68,
+      "id": "day-68",
+      "categoryId": "shanhai",
+      "title": "山海经⑯（大结局）：应龙助黄帝、大禹定九州，古人的奇幻大地图",
+      "summary": "全本《山海经》圆满收官！重温呼风唤雨的应龙传奇，读懂这本两千年前的百科全书",
+      "badgeIcon": "🗺️",
+      "status": "ready",
+      "coverImage": "/media/day-68/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-68.json",
+      "badge": {
+        "icon": "🗺️",
+        "name": "山海大宗师"
+      }
     }
   ]
 }
