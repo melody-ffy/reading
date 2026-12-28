@@ -1865,9 +1865,8 @@
     {
       "id": "d8-m3",
       "type": "media",
-      "mediaKind": "image",
+      "mediaKind": "video_or_image",
       "imageUrl": "/media/day-08/scene-03.jpg",
-      "videoUrl": null,
       "caption": {
         "text": "放大看窗户上的冰花，每一片都是独一无二的冰晶艺术品",
         "tokens": [
@@ -1972,7 +1971,8 @@
             "p": "pǐn"
           }
         ]
-      }
+      },
+      "videoUrl": "/media/day-08/scene-03-web.mp4"
     },
     {
       "id": "d8-h3",
