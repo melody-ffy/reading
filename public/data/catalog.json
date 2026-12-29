@@ -951,6 +951,86 @@
         "icon": "🗺️",
         "name": "山海大宗师"
       }
+    },
+    {
+      "day": 69,
+      "id": "day-69",
+      "categoryId": "philosophy",
+      "title": "空空的杯子，为什么反而最有用？聊聊“留白”的智慧",
+      "summary": "从《道德经》的茶杯、房子和乐曲停顿里，发现“空”的神奇力量",
+      "badgeIcon": "🍵",
+      "status": "ready",
+      "coverImage": "/media/day-69/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-69.json",
+      "badge": {
+        "icon": "🍵",
+        "name": "留白小大师"
+      }
+    },
+    {
+      "day": 70,
+      "id": "day-70",
+      "categoryId": "philosophy",
+      "title": "我们怎么知道小鱼游来游去时，到底开不开心？",
+      "summary": "跟着庄子和好朋友在桥边辩论，聊聊“猜别人心情”的奇妙游戏",
+      "badgeIcon": "🐟",
+      "status": "ready",
+      "coverImage": "/media/day-70/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-70.json",
+      "badge": {
+        "icon": "🐟",
+        "name": "桥边小哲人"
+      }
+    },
+    {
+      "day": 71,
+      "id": "day-71",
+      "categoryId": "philosophy",
+      "title": "承认“我不知道”，是不是一件很丢脸的事？",
+      "summary": "从《论语》和古希腊爱提问的老爷爷身上，认识“好奇心”的起点",
+      "badgeIcon": "❓",
+      "status": "ready",
+      "coverImage": "/media/day-71/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-71.json",
+      "badge": {
+        "icon": "❓",
+        "name": "诚实提问家"
+      }
+    },
+    {
+      "day": 72,
+      "id": "day-72",
+      "categoryId": "philosophy",
+      "title": "勇敢的人，是不是心里一点儿都不害怕？",
+      "summary": "认识害怕这位“小小警报员”，明白什么是真正了不起的勇敢",
+      "badgeIcon": "🦁",
+      "status": "ready",
+      "coverImage": "/media/day-72/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-72.json",
+      "badge": {
+        "icon": "🦁",
+        "name": "小小勇气盾"
+      }
+    },
+    {
+      "day": 73,
+      "id": "day-73",
+      "categoryId": "philosophy",
+      "title": "同一片天空下的夕阳，为什么每个人看到的都不一样？",
+      "summary": "像给心灵戴上不同的小眼镜，聊聊“心情”和“看世界的方式”",
+      "badgeIcon": "🌇",
+      "status": "ready",
+      "coverImage": "/media/day-73/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-73.json",
+      "badge": {
+        "icon": "🌇",
+        "name": "心灵小画家"
+      }
     }
   ]
 }
