@@ -278,7 +278,7 @@
     {
       "id": "d67-m1",
       "type": "media",
-      "mediaKind": "image",
+      "mediaKind": "video_or_image",
       "imageUrl": "/media/day-67/cover.jpg",
       "caption": {
         "text": "极北钟山雪峰与极光之间，人面蛇身、浑身赤红的巨神烛龙缓缓睁开双目，金光瞬间点亮整个世界",
@@ -456,7 +456,8 @@
             "p": "jiè"
           }
         ]
-      }
+      },
+      "videoUrl": "/media/day-67/cover-web.mp4"
     },
     {
       "id": "d67-p1",
@@ -2576,7 +2577,7 @@
     {
       "id": "d67-m2",
       "type": "media",
-      "mediaKind": "image",
+      "mediaKind": "video_or_image",
       "imageUrl": "/media/day-67/scene-02.jpg",
       "caption": {
         "text": "东南甘渊碧水泛金，太阳女神羲和温柔托起闪耀的小太阳在清泉中沐浴，身旁彩云缭绕",
@@ -2734,7 +2735,8 @@
             "p": "rào"
           }
         ]
-      }
+      },
+      "videoUrl": "/media/day-67/scene-02-web.mp4"
     },
     {
       "id": "d67-h3",
