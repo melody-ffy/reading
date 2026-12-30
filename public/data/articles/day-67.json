@@ -3453,7 +3453,7 @@
     {
       "id": "d67-m3",
       "type": "media",
-      "mediaKind": "image",
+      "mediaKind": "video_or_image",
       "imageUrl": "/media/day-67/scene-03.jpg",
       "caption": {
         "text": "星河璀璨的西方夜空下，月神常羲立于银色湖畔，轻拂水面为十二轮皎洁明月温柔洗去尘埃",
@@ -3619,7 +3619,8 @@
             "p": "āi"
           }
         ]
-      }
+      },
+      "videoUrl": "/media/day-67/scene-03-web.mp4"
     },
     {
       "id": "d67-p5",

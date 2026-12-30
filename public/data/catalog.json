@@ -929,7 +929,7 @@
       "badgeIcon": "🐉",
       "status": "ready",
       "coverImage": "/media/day-67/cover.jpg",
-      "hasVideo": false,
+      "hasVideo": true,
       "dataFile": "/data/articles/day-67.json",
       "badge": {
         "icon": "🐉",
