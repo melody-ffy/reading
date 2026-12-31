@@ -129,3 +129,133 @@ h1 .reader-unit {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ====== Cozy Sunlit Library Theme Utilities ====== */
+.library-bg {
+  background-color: #F6EFE2;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 248, 228, 0.92), transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(139, 94, 52, 0.025) 0px,
+      rgba(139, 94, 52, 0.025) 1px,
+      transparent 1px,
+      transparent 44px
+    );
+}
+
+/* Warm wooden bookcase frame */
+.bookcase-frame {
+  background: linear-gradient(180deg, #8B5A33 0%, #754825 100%);
+  box-shadow:
+    0 14px 32px -10px rgba(68, 39, 14, 0.32),
+    inset 0 1px 0 rgba(255, 229, 192, 0.38);
+}
+
+/* Recessed warm interior behind books */
+.shelf-recess {
+  background:
+    linear-gradient(180deg, rgba(66, 37, 13, 0.22) 0%, rgba(66, 37, 13, 0.04) 22%, rgba(255, 248, 234, 0.16) 82%, rgba(66, 37, 13, 0.14) 100%),
+    linear-gradient(180deg, #E8D7BC 0%, #EFE2CB 55%, #E3CFAF 100%);
+}
+
+/* Thick honey-oak wooden shelf plank */
+.wood-plank {
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 240, 214, 0.06) 0px,
+      rgba(255, 240, 214, 0.06) 2px,
+      rgba(74, 40, 12, 0.05) 2px,
+      rgba(74, 40, 12, 0.05) 5px
+    ),
+    linear-gradient(180deg, #D5A36E 0%, #B87F49 28%, #9A6434 72%, #744720 100%);
+  box-shadow:
+    0 8px 14px -4px rgba(58, 32, 10, 0.36),
+    inset 0 2px 1px rgba(255, 236, 206, 0.48),
+    inset 0 -2px 2px rgba(62, 34, 10, 0.42);
+}
+
+/* Brass library nameplate */
+.brass-plaque {
+  background: linear-gradient(180deg, #F6E2A8 0%, #DFB763 52%, #C5953D 100%);
+  box-shadow:
+    0 2px 6px rgba(62, 36, 10, 0.32),
+    inset 0 1px 0 rgba(255, 251, 235, 0.85),
+    inset 0 -1px 0 rgba(120, 76, 18, 0.45);
+}
+
+/* Physical hardcover book cover resting on shelf */
+.hardcover-book {
+  position: relative;
+  border-radius: 4px 10px 10px 4px;
+  box-shadow:
+    3px 0 0 #FAF5EA,
+    4px 0 0 #D8C9B0,
+    6px 10px 16px -4px rgba(56, 31, 10, 0.38),
+    -1px 4px 8px rgba(56, 31, 10, 0.16);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.hardcover-book:hover {
+  transform: translateY(-10px) rotate(-1.2deg) scale(1.025);
+  box-shadow:
+    4px 0 0 #FAF5EA,
+    5px 0 0 #D8C9B0,
+    10px 20px 26px -6px rgba(56, 31, 10, 0.44),
+    -2px 8px 14px rgba(56, 31, 10, 0.2);
+}
+
+/* Hardcover spine crease sheen */
+.book-spine-sheen {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 16, 6, 0.34) 0%,
+    rgba(255, 255, 255, 0.28) 6%,
+    rgba(28, 16, 6, 0.18) 10%,
+    rgba(255, 255, 255, 0.08) 14%,
+    transparent 22%
+  );
+}
+
+/* Standing vertical spine book */
+.spine-book {
+  position: relative;
+  border-radius: 4px 4px 2px 2px;
+  box-shadow:
+    inset 3px 0 5px rgba(255, 255, 255, 0.26),
+    inset -3px 0 6px rgba(0, 0, 0, 0.28),
+    2px 6px 10px rgba(45, 24, 8, 0.34);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+}
+
+.spine-book:hover {
+  transform: translateY(-14px) scale(1.04);
+  z-index: 20;
+  box-shadow:
+    inset 3px 0 6px rgba(255, 255, 255, 0.34),
+    inset -3px 0 6px rgba(0, 0, 0, 0.28),
+    0 18px 22px -4px rgba(45, 24, 8, 0.45);
+}
+
+.vertical-spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.06em;
+}
+
+@keyframes book-pull-in {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.animate-book-pull {
+  animation: book-pull-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
