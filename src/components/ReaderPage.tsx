@@ -57,7 +57,6 @@ function paginateArticle(article: ArticleData): BookPage[] {
   const blocks = article.blocks;
   let idx = 0;
 
-  // Page 1: Title + Subtitle + opening media (if blocks[0] is media)
   const firstPage: BookPageItem[] = [{ kind: 'title' }];
   if (idx < blocks.length && blocks[idx].type === 'media') {
     firstPage.push({ kind: 'block', block: blocks[idx] });
@@ -140,6 +139,82 @@ function paginateArticle(article: ArticleData): BookPage[] {
   }));
 }
 
+/**
+ * Pure geometric Apple Books conical page-curl math:
+ * Given progress `p` in [0, 1] (0 = flat on right edge, 1 = completely turned off left edge),
+ * returns exact coordinates in [0..100] SVG/clip-path percentage space for:
+ * - The diagonal fold seam (tx, 0) -> (bx, 100)
+ * - The tapered folded-back white paper flap (wider at top with a soft curved lip, narrowing toward bottom)
+ * - The soft cast shadow on the revealed underlying page immediately to the right of the fold seam
+ */
+function computeAppleBooksCurl(p: number) {
+  const t = Math.max(0, Math.min(1, p));
+  // Diagonal fold seam: top leads bottom for the signature Apple Books tapered paper curl
+  const tx = 100 - t * 136; // 100 -> -36
+  const bx = 100 - t * 94;  // 100 -> +6
+
+  // Tapered folded-back paper width (grows smoothly as page peels, widest near top, tapering down)
+  const peelTop = Math.max(0, 100 - tx);
+  const peelBot = Math.max(0, 100 - bx);
+  const flapTopW = Math.min(34, peelTop * 0.48);
+  const flapBotW = Math.min(11, peelBot * 0.24);
+
+  // Outer curled left edge of the folded-back paper flap
+  const outerTopX = tx - flapTopW;
+  const outerTopY = Math.min(7.5, flapTopW * 0.22); // top corner dips naturally due to diagonal fold
+  const outerBotX = bx - flapBotW;
+
+  // Curved top lip control point where paper arches softly over
+  const archCtrlX = tx - flapTopW * 0.32;
+  const archCtrlY = -outerTopY * 0.35;
+
+  // Soft cast shadow band on the newly revealed page just to the right of the fold seam
+  const shadowSpan = Math.min(13, 3 + Math.sin(t * Math.PI) * 11);
+
+  // Fade out smoothly at the very start/end so there's zero pop
+  const edgeFade =
+    t < 0.04 ? t / 0.04 : t > 0.92 ? (1 - t) / 0.08 : 1;
+
+  // Unit normal pointing perpendicular to the diagonal fold seam (to the right)
+  const dxFold = bx - tx;
+  const dyFold = 100;
+  const lenFold = Math.hypot(dxFold, dyFold) || 100;
+  const nx = dyFold / lenFold;
+  const ny = -dxFold / lenFold;
+  const midX = (tx + bx) / 2;
+  const midY = 50;
+  const midFlapW = (flapTopW + flapBotW) / 2;
+
+  return {
+    tx,
+    bx,
+    outerTopX,
+    outerTopY,
+    outerBotX,
+    archCtrlX,
+    archCtrlY,
+    shadowSpan,
+    midX,
+    midY,
+    shadowEndX: midX + nx * shadowSpan,
+    shadowEndY: midY + ny * shadowSpan,
+    flapGradStartX: midX - nx * Math.max(4, midFlapW),
+    flapGradStartY: midY - ny * Math.max(4, midFlapW),
+    edgeFade: Math.max(0, Math.min(1, edgeFade)),
+  };
+}
+
+interface ActiveTurn {
+  /** Page index sitting on the TOP (being peeled away on next, or peeled back in on prev) */
+  topIdx: number;
+  /** Page index sitting UNDERNEATH (revealed to the right of the fold seam) */
+  bottomIdx: number;
+  /** 0 = topIdx fully visible, 1 = bottomIdx fully visible */
+  progress: number;
+  /** Target index once the turn completes */
+  targetIdx: number;
+}
+
 export function ReaderPage({
   article,
   settings,
@@ -151,7 +226,6 @@ export function ReaderPage({
 }: ReaderPageProps) {
   const [justCheckedIn, setJustCheckedIn] = useState(false);
 
-  // Automatic Portrait (1 page) / Landscape (2 pages) detection
   const detectLandscape = () => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth > window.innerHeight && window.innerWidth >= 768;
@@ -180,37 +254,37 @@ export function ReaderPage({
   const totalPages = pages.length;
 
   const [pageIdx, setPageIdx] = useState(0);
-  // Track outgoing page snapshot for seamless Apple Books diagonal paper-curl animation
-  const [curlState, setCurlState] = useState<{
-    dir: 'next' | 'prev';
-    fromIdx: number;
-    id: number;
-  } | null>(null);
-  const curlTimerRef = useRef<number | null>(null);
+  const [activeTurn, setActiveTurn] = useState<ActiveTurn | null>(null);
 
-  // Live finger-follow drag state for tactile Apple Books curl while swiping on iPad/iPhone!
-  const [dragCurl, setDragCurl] = useState<{
-    dir: 'next' | 'prev';
-    progress: number; // 0..1
-  } | null>(null);
-
+  const rafRef = useRef<number | null>(null);
   const leftScrollRef = useRef<HTMLDivElement | null>(null);
   const rightScrollRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    setPageIdx(0);
-    setJustCheckedIn(false);
-    setCurlState(null);
-    setDragCurl(null);
-  }, [article.id]);
+  const stopAnim = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => stopAnim(), [stopAnim]);
 
   useEffect(() => {
+    stopAnim();
+    setPageIdx(0);
+    setActiveTurn(null);
+    setJustCheckedIn(false);
+  }, [article.id, stopAnim]);
+
+  useEffect(() => {
+    stopAnim();
+    setActiveTurn(null);
     if (isSpread) {
       setPageIdx((prev) => Math.min(Math.floor(prev / 2) * 2, Math.max(0, totalPages - 1)));
     } else {
       setPageIdx((prev) => Math.min(prev, Math.max(0, totalPages - 1)));
     }
-  }, [isSpread, totalPages]);
+  }, [isSpread, totalPages, stopAnim]);
 
   const step = isSpread ? 2 : 1;
   const maxStartIdx = isSpread
@@ -220,35 +294,67 @@ export function ReaderPage({
   const canPrev = pageIdx > 0;
   const canNext = pageIdx < maxStartIdx;
 
-  const triggerCurl = useCallback(
-    (dir: 'next' | 'prev', targetIdx: number) => {
+  // Smooth 60fps Apple Books curl animation from `startP` to `endP`
+  const animateCurl = useCallback(
+    (
+      topIdx: number,
+      bottomIdx: number,
+      startP: number,
+      endP: number,
+      finalPageIdx: number,
+      durationMs = 420
+    ) => {
+      stopAnim();
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        const raw = Math.min(1, (now - startTime) / durationMs);
+        // Smooth Apple cubic ease-out
+        const eased = 1 - Math.pow(1 - raw, 3);
+        const curP = startP + (endP - startP) * eased;
+
+        if (raw < 1) {
+          setActiveTurn({ topIdx, bottomIdx, progress: curP, targetIdx: finalPageIdx });
+          rafRef.current = requestAnimationFrame(tick);
+        } else {
+          rafRef.current = null;
+          setPageIdx(finalPageIdx);
+          setActiveTurn(null);
+          leftScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+          rightScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      };
+
+      setActiveTurn({ topIdx, bottomIdx, progress: startP, targetIdx: finalPageIdx });
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    [stopAnim]
+  );
+
+  const turnToIndex = useCallback(
+    (targetIdx: number) => {
       const clamped = Math.max(0, Math.min(maxStartIdx, targetIdx));
       if (clamped === pageIdx) return;
-
-      if (curlTimerRef.current) window.clearTimeout(curlTimerRef.current);
-      setDragCurl(null);
-      setCurlState({ dir, fromIdx: pageIdx, id: Date.now() });
-      setPageIdx(clamped);
-
-      leftScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-      rightScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-
-      curlTimerRef.current = window.setTimeout(() => {
-        setCurlState(null);
-      }, 450);
+      if (clamped > pageIdx) {
+        // Next: peel current page (top) away from 0 -> 1 revealing target (bottom)
+        animateCurl(pageIdx, clamped, 0.01, 1, clamped, 430);
+      } else {
+        // Prev: unroll target page (top) back across current page (bottom) from 0.99 -> 0
+        animateCurl(clamped, pageIdx, 0.99, 0, clamped, 430);
+      }
     },
-    [maxStartIdx, pageIdx]
+    [animateCurl, maxStartIdx, pageIdx]
   );
 
   const handleNext = useCallback(() => {
     if (!canNext) return;
-    triggerCurl('next', pageIdx + step);
-  }, [canNext, pageIdx, step, triggerCurl]);
+    turnToIndex(pageIdx + step);
+  }, [canNext, pageIdx, step, turnToIndex]);
 
   const handlePrev = useCallback(() => {
     if (!canPrev) return;
-    triggerCurl('prev', pageIdx - step);
-  }, [canPrev, pageIdx, step, triggerCurl]);
+    turnToIndex(pageIdx - step);
+  }, [canPrev, pageIdx, step, turnToIndex]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -264,11 +370,13 @@ export function ReaderPage({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleNext, handlePrev]);
 
-  // Tactile swipe gesture with live Apple Books paper-curl feedback
+  // Tactile iPhone/iPad finger-tracking swipe gesture
   const swipeRef = useRef<{
     x: number;
     y: number;
     locked: 'none' | 'horiz' | 'vert';
+    dir: 'next' | 'prev' | null;
+    progress: number;
     ignore: boolean;
   } | null>(null);
 
@@ -276,11 +384,15 @@ export function ReaderPage({
     if (e.touches.length !== 1) return;
     const target = e.target as HTMLElement | null;
     const ignore = Boolean(target?.closest('canvas, input[type="range"], button'));
+    if (ignore) return;
+    stopAnim();
     swipeRef.current = {
       x: e.touches[0].clientX,
       y: e.touches[0].clientY,
       locked: 'none',
-      ignore,
+      dir: null,
+      progress: 0,
+      ignore: false,
     };
   };
 
@@ -291,9 +403,9 @@ export function ReaderPage({
     const dy = e.touches[0].clientY - st.y;
 
     if (st.locked === 'none') {
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         st.locked = 'horiz';
-      } else if (Math.abs(dy) > 12) {
+      } else if (Math.abs(dy) > 10) {
         st.locked = 'vert';
         return;
       } else {
@@ -302,35 +414,49 @@ export function ReaderPage({
     }
     if (st.locked !== 'horiz') return;
 
-    const width = window.innerWidth || 400;
+    const w = window.innerWidth || 400;
     if (dx < 0 && canNext) {
-      setDragCurl({ dir: 'next', progress: Math.min(0.95, Math.abs(dx) / (width * 0.65)) });
+      const p = Math.max(0.01, Math.min(0.96, Math.abs(dx) / (w * 0.72)));
+      st.dir = 'next';
+      st.progress = p;
+      setActiveTurn({
+        topIdx: pageIdx,
+        bottomIdx: pageIdx + step,
+        progress: p,
+        targetIdx: pageIdx + step,
+      });
     } else if (dx > 0 && canPrev) {
-      setDragCurl({ dir: 'prev', progress: Math.min(0.95, Math.abs(dx) / (width * 0.65)) });
+      const p = Math.max(0.04, Math.min(0.99, 1 - dx / (w * 0.72)));
+      st.dir = 'prev';
+      st.progress = p;
+      setActiveTurn({
+        topIdx: pageIdx - step,
+        bottomIdx: pageIdx,
+        progress: p,
+        targetIdx: pageIdx - step,
+      });
     }
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
+  const handleTouchEnd = () => {
     const st = swipeRef.current;
     swipeRef.current = null;
-    if (!st || st.ignore || e.changedTouches.length !== 1) {
-      setDragCurl(null);
-      return;
-    }
-    const dx = e.changedTouches[0].clientX - st.x;
-    const dy = e.changedTouches[0].clientY - st.y;
+    if (!st || st.ignore || st.locked !== 'horiz' || !st.dir) return;
 
-    if (st.locked === 'horiz' || (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3)) {
-      if (dx < -44 && canNext) {
-        handleNext();
-        return;
+    if (st.dir === 'next') {
+      if (st.progress > 0.16) {
+        animateCurl(pageIdx, pageIdx + step, st.progress, 1, pageIdx + step, 300);
+      } else {
+        // Snap gently back
+        animateCurl(pageIdx, pageIdx + step, st.progress, 0, pageIdx, 200);
       }
-      if (dx > 44 && canPrev) {
-        handlePrev();
-        return;
+    } else {
+      if (st.progress < 0.84) {
+        animateCurl(pageIdx - step, pageIdx, st.progress, 0, pageIdx - step, 300);
+      } else {
+        animateCurl(pageIdx - step, pageIdx, st.progress, 1, pageIdx, 200);
       }
     }
-    setDragCurl(null);
   };
 
   const bodyClass = settings.showPinyin
@@ -343,11 +469,11 @@ export function ReaderPage({
   };
 
   const renderPageItems = (page: BookPage) => (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-6">
       {page.items.map((item, idx) => {
         if (item.kind === 'title') {
           return (
-            <div key="title-header" className="pb-2">
+            <div key="title-header" className="pb-1">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-stone-500">
                 <span className="rounded-full bg-amber-100/80 px-2.5 py-0.5 font-semibold text-amber-900">
                   第 {article.day} 篇
@@ -394,7 +520,7 @@ export function ReaderPage({
           const block = item.block;
           if (block.type === 'media') {
             return (
-              <div key={block.id} className="-my-1">
+              <div key={block.id} className="-my-2">
                 <MediaCard block={block} showPinyin={settings.showPinyin} />
               </div>
             );
@@ -501,7 +627,6 @@ export function ReaderPage({
     </div>
   );
 
-  // Render an edge-to-edge spread or single page surface (reused for both active sheet and outgoing curl snapshot)
   const renderBookSurface = (startIdx: number, attachRefs: boolean) => {
     const lPage = pages[startIdx] ?? pages[0];
     const rPage = isSpread ? pages[startIdx + 1] ?? null : null;
@@ -509,9 +634,7 @@ export function ReaderPage({
     if (isSpread) {
       return (
         <div className="apple-books-paper relative grid h-full w-full grid-cols-2">
-          {/* Left Page */}
           <div className="relative flex h-full min-h-0 flex-col">
-            {/* Apple Books Centered Running Book Title */}
             <div className="shrink-0 px-8 pt-3.5 pb-1 text-center text-[12px] font-medium tracking-wide text-stone-400 truncate">
               {article.title.text}
             </div>
@@ -523,13 +646,11 @@ export function ReaderPage({
               {renderPageItems(lPage)}
             </div>
 
-            {/* Apple Books Minimal Centered Page Number at Bottom */}
             <div className="shrink-0 pb-3 pt-1.5 text-center text-[12px] font-medium text-stone-400 select-none">
               {lPage.pageNumber}
             </div>
           </div>
 
-          {/* Right Page */}
           <div className="relative flex h-full min-h-0 flex-col">
             <div className="shrink-0 px-8 pt-3.5 pb-1 text-center text-[12px] font-medium tracking-wide text-stone-400 truncate">
               {rPage ? article.categoryName : ''}
@@ -544,7 +665,6 @@ export function ReaderPage({
                   {renderPageItems(rPage)}
                 </div>
 
-                {/* Apple Books Minimal Centered Page Number at Bottom */}
                 <div className="shrink-0 pb-3 pt-1.5 text-center text-[12px] font-medium text-stone-400 select-none">
                   {rPage.pageNumber}
                 </div>
@@ -559,7 +679,6 @@ export function ReaderPage({
             )}
           </div>
 
-          {/* Whisper-soft center book crease (no harsh border) */}
           <div
             aria-hidden="true"
             className="apple-books-gutter pointer-events-none absolute inset-y-0 left-1/2 w-8 -translate-x-1/2"
@@ -568,10 +687,8 @@ export function ReaderPage({
       );
     }
 
-    // Portrait Single Page (exact Apple Books iPhone/iPad portrait cleanliness!)
     return (
       <div className="apple-books-paper flex h-full w-full min-h-0 flex-col">
-        {/* Centered subtle book title at top (like "Project Hail Mary" in Apple Books) */}
         <div className="shrink-0 px-6 pt-3 pb-1 text-center text-[12px] font-medium tracking-wide text-stone-400 truncate">
           {article.title.text}
         </div>
@@ -583,7 +700,6 @@ export function ReaderPage({
           {renderPageItems(lPage)}
         </div>
 
-        {/* Centered clean single page number at bottom (like "5" / "23" in Apple Books) */}
         <div className="shrink-0 pb-3 pt-1.5 text-center text-[12px] font-medium text-stone-400 select-none">
           {lPage.pageNumber}
         </div>
@@ -591,23 +707,7 @@ export function ReaderPage({
     );
   };
 
-  // Compute live drag curl geometry when user is dragging finger across screen
-  const dragMaskStyle = useMemo(() => {
-    if (!dragCurl) return undefined;
-    const p = dragCurl.progress;
-    if (dragCurl.dir === 'next') {
-      const topX = 100 - p * 115;
-      const botX = 100 - p * 98;
-      return {
-        clipPath: `polygon(0 0, ${topX}% 0, ${botX}% 100%, 0 100%)`,
-      };
-    }
-    const topX = p * 115;
-    const botX = p * 98;
-    return {
-      clipPath: `polygon(0 0, ${topX}% 0, ${botX}% 100%, 0 100%)`,
-    };
-  }, [dragCurl]);
+  const curlGeom = activeTurn ? computeAppleBooksCurl(activeTurn.progress) : null;
 
   const totalStops = isSpread ? Math.ceil(totalPages / 2) : totalPages;
   const currentStop = isSpread ? Math.floor(pageIdx / 2) : pageIdx;
@@ -616,7 +716,7 @@ export function ReaderPage({
   return (
     <div className="apple-books-paper flex h-[100dvh] flex-col overflow-hidden">
       {/* ============================================================
-          ULTRA-CLEAN APPLE BOOKS TOP BAR (Zero heavy boxes or brown frame)
+          MINIMALIST APPLE BOOKS TOP BAR
          ============================================================ */}
       <header className="z-30 shrink-0 border-b border-stone-200/70 bg-[#FCF9F2]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-6">
@@ -630,7 +730,6 @@ export function ReaderPage({
           </button>
 
           <div className="flex items-center gap-2">
-            {/* Single / Two-page toggle on tablets & desktop */}
             <button
               type="button"
               onClick={() =>
@@ -660,7 +759,6 @@ export function ReaderPage({
               )}
             </button>
 
-            {/* Pinyin Toggle */}
             <button
               type="button"
               onClick={onTogglePinyin}
@@ -675,7 +773,6 @@ export function ReaderPage({
               <span className="text-[11px]">{settings.showPinyin ? '开' : '关'}</span>
             </button>
 
-            {/* Font Size Segmented Control */}
             <div
               className="inline-flex items-center rounded-full bg-stone-200/60 p-0.5"
               role="group"
@@ -704,7 +801,7 @@ export function ReaderPage({
       </header>
 
       {/* ============================================================
-          FULL-BLEED EDGE-TO-EDGE APPLE BOOKS READING CANVAS + PAGE CURL
+          FULL-BLEED READING CANVAS + TRUE GEOMETRIC APPLE BOOKS CURL
          ============================================================ */}
       <main
         className="relative flex-1 min-h-0 w-full overflow-hidden"
@@ -712,69 +809,84 @@ export function ReaderPage({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Base Layer: Destination Page (when curling forward or resting) */}
+        {/* Layer 1 (Bottom): Revealed Next Page during turn, or Active Page at rest */}
         <div className="absolute inset-0">
-          {dragCurl && dragCurl.dir === 'next' && canNext
-            ? renderBookSurface(pageIdx + step, false)
-            : curlState && curlState.dir === 'prev'
-            ? renderBookSurface(curlState.fromIdx, false)
+          {activeTurn
+            ? renderBookSurface(activeTurn.bottomIdx, false)
             : renderBookSurface(pageIdx, true)}
         </div>
 
-        {/* Outgoing / Incoming Curled Paper Layer during animated page turn */}
-        {curlState && (
-          <div
-            key={`curl-wrap-${curlState.id}`}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
-          >
-            {/* Clipped page sheet being peeled away (next) or peeled back in (prev) */}
+        {/* Layer 2 (Middle) & Layer 3 (Top): Clipped Outgoing Page + Tapered Folded Paper Flap */}
+        {activeTurn && curlGeom && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+            {/* Clipped Outgoing Page — sits flush to the LEFT of the diagonal fold seam */}
             <div
-              className={`absolute inset-0 ${
-                curlState.dir === 'next'
-                  ? 'animate-apple-curl-next-mask'
-                  : 'animate-apple-curl-prev-mask'
-              }`}
-            >
-              {renderBookSurface(
-                curlState.dir === 'next' ? curlState.fromIdx : pageIdx,
-                false
-              )}
-            </div>
-
-            {/* Cylindrical Diagonal Rolled Paper Edge (Apple Books signature curl!) */}
-            <div
-              className={`apple-curl-roll-body absolute -top-[14%] h-[128%] w-24 sm:w-32 ${
-                curlState.dir === 'next'
-                  ? 'animate-apple-curl-next-roll'
-                  : 'animate-apple-curl-prev-roll'
-              }`}
-            />
-          </div>
-        )}
-
-        {/* Live Finger-Following Apple Books Curl while dragging on touch screen */}
-        {dragCurl && !curlState && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
-          >
-            <div className="absolute inset-0" style={dragMaskStyle}>
-              {renderBookSurface(
-                dragCurl.dir === 'next' ? pageIdx : Math.max(0, pageIdx - step),
-                false
-              )}
-            </div>
-            <div
-              className="apple-curl-roll-body absolute -top-[14%] h-[128%] w-24 sm:w-32"
+              className="absolute inset-0"
               style={{
-                left:
-                  dragCurl.dir === 'next'
-                    ? `${100 - dragCurl.progress * 112}%`
-                    : `${dragCurl.progress * 112 - 14}%`,
-                transform: 'rotate(-10deg)',
+                clipPath: `polygon(-60% 0%, ${curlGeom.tx}% 0%, ${curlGeom.bx}% 100%, -60% 100%)`,
               }}
-            />
+            >
+              {renderBookSurface(activeTurn.topIdx, false)}
+            </div>
+
+            {/* Precision SVG Folded Paper Flap + Dual Realistic Paper Shadows */}
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full"
+              style={{ opacity: curlGeom.edgeFade }}
+            >
+              <defs>
+                {/* Soft cast shadow perpendicular to the diagonal fold seam */}
+                <linearGradient
+                  id="curl-under-shadow"
+                  gradientUnits="userSpaceOnUse"
+                  x1={curlGeom.midX}
+                  y1={curlGeom.midY}
+                  x2={curlGeom.shadowEndX}
+                  y2={curlGeom.shadowEndY}
+                >
+                  <stop offset="0%" stopColor="#1F1810" stopOpacity="0.18" />
+                  <stop offset="35%" stopColor="#1F1810" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="#1F1810" stopOpacity="0" />
+                </linearGradient>
+
+                {/* Silky curved paper backside lighting perpendicular to the diagonal crease */}
+                <linearGradient
+                  id="curl-flap-paper"
+                  gradientUnits="userSpaceOnUse"
+                  x1={curlGeom.flapGradStartX}
+                  y1={curlGeom.flapGradStartY}
+                  x2={curlGeom.midX}
+                  y2={curlGeom.midY}
+                >
+                  <stop offset="0%" stopColor="#EFECE5" />
+                  <stop offset="18%" stopColor="#FAF8F3" />
+                  <stop offset="68%" stopColor="#FFFFFF" />
+                  <stop offset="90%" stopColor="#F5F1E8" />
+                  <stop offset="98%" stopColor="#DFD9CC" />
+                  <stop offset="100%" stopColor="#C9C1B2" />
+                </linearGradient>
+
+                {/* Soft drop shadow cast by the curled flap's left outer edge onto the outgoing page */}
+                <filter id="curl-flap-drop" x="-40%" y="-15%" width="180%" height="130%">
+                  <feDropShadow dx="-1.8" dy="0.8" stdDeviation="2.1" floodColor="#1D160E" floodOpacity="0.22" />
+                </filter>
+              </defs>
+
+              {/* Shadow cast right onto the newly revealed page */}
+              <polygon
+                points={`${curlGeom.tx},0 ${curlGeom.tx + curlGeom.shadowSpan},0 ${curlGeom.bx + curlGeom.shadowSpan},100 ${curlGeom.bx},100`}
+                fill="url(#curl-under-shadow)"
+              />
+
+              {/* Folded-back tapered paper flap with soft curved top lip (exact Apple Books silhouette!) */}
+              <path
+                d={`M ${curlGeom.tx} 0 Q ${curlGeom.archCtrlX} ${curlGeom.archCtrlY} ${curlGeom.outerTopX} ${curlGeom.outerTopY} L ${curlGeom.outerBotX} 102 L ${curlGeom.bx} 102 Z`}
+                fill="url(#curl-flap-paper)"
+                filter="url(#curl-flap-drop)"
+              />
+            </svg>
           </div>
         )}
 
@@ -836,7 +948,7 @@ export function ReaderPage({
               onChange={(e) => {
                 const nextStop = Number(e.target.value);
                 const targetIdx = isSpread ? nextStop * 2 : nextStop;
-                triggerCurl(targetIdx >= pageIdx ? 'next' : 'prev', targetIdx);
+                turnToIndex(targetIdx);
               }}
               className="h-1 w-full cursor-pointer appearance-none rounded-full bg-stone-300/80 accent-stone-600"
             />

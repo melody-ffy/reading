@@ -260,7 +260,7 @@ h1 .reader-unit {
   animation: book-pull-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* ====== Apple Books Style Minimalist Paper & Page Curl ====== */
+/* ====== Apple Books Style Minimalist Paper & Subtle Gutter ====== */
 .apple-books-paper {
   background-color: #FCF9F2;
 }
@@ -270,102 +270,9 @@ h1 .reader-unit {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(60, 42, 20, 0.025) 35%,
-    rgba(60, 42, 20, 0.075) 50%,
-    rgba(60, 42, 20, 0.025) 65%,
+    rgba(60, 42, 20, 0.02) 35%,
+    rgba(60, 42, 20, 0.065) 50%,
+    rgba(60, 42, 20, 0.02) 65%,
     transparent 100%
   );
-}
-
-/* Apple Books diagonal cylindrical paper-curl sweep (Next: right -> left) */
-@keyframes apple-curl-next-clip {
-  0% {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-  100% {
-    clip-path: polygon(0 0, -18% 0, 0% 100%, 0 100%);
-  }
-}
-
-@keyframes apple-curl-next-roll {
-  0% {
-    left: 100%;
-    opacity: 0.95;
-    transform: rotate(-10deg) scaleX(0.45);
-  }
-  20% {
-    opacity: 1;
-    transform: rotate(-11deg) scaleX(1);
-  }
-  85% {
-    opacity: 1;
-    transform: rotate(-9deg) scaleX(1.05);
-  }
-  100% {
-    left: -26%;
-    opacity: 0;
-    transform: rotate(-7deg) scaleX(0.7);
-  }
-}
-
-/* Apple Books diagonal cylindrical paper-curl sweep (Prev: left -> right) */
-@keyframes apple-curl-prev-clip {
-  0% {
-    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
-  }
-  100% {
-    clip-path: polygon(0 0, 118% 0, 100% 100%, 0 100%);
-  }
-}
-
-@keyframes apple-curl-prev-roll {
-  0% {
-    left: -20%;
-    opacity: 0.95;
-    transform: rotate(-9deg) scaleX(0.7);
-  }
-  20% {
-    opacity: 1;
-    transform: rotate(-10deg) scaleX(1.05);
-  }
-  85% {
-    opacity: 1;
-    transform: rotate(-11deg) scaleX(1);
-  }
-  100% {
-    left: 105%;
-    opacity: 0;
-    transform: rotate(-9deg) scaleX(0.5);
-  }
-}
-
-.apple-curl-roll-body {
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.14) 0%,
-    rgba(232, 226, 214, 0.96) 7%,
-    #FFFFFF 28%,
-    #FCF9F2 56%,
-    #ECE6D9 84%,
-    rgba(60, 48, 34, 0.18) 100%
-  );
-  box-shadow:
-    -18px 0 32px -6px rgba(32, 24, 16, 0.16),
-    16px 0 28px -4px rgba(32, 24, 16, 0.22);
-}
-
-.animate-apple-curl-next-roll {
-  animation: apple-curl-next-roll 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
-}
-
-.animate-apple-curl-prev-roll {
-  animation: apple-curl-prev-roll 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
-}
-
-.animate-apple-curl-next-mask {
-  animation: apple-curl-next-clip 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
-}
-
-.animate-apple-curl-prev-mask {
-  animation: apple-curl-prev-clip 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
 }
