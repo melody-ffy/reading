@@ -321,7 +321,7 @@
       "badgeIcon": "🦚",
       "status": "ready",
       "coverImage": "/media/day-53/cover.jpg",
-      "hasVideo": false,
+      "hasVideo": true,
       "dataFile": "/data/articles/day-53.json"
     },
     {

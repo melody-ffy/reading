@@ -3064,7 +3064,8 @@
     {
       "id": "d53-m4",
       "type": "media",
-      "mediaKind": "image",
+      "mediaKind": "video_or_image",
+      "videoUrl": "/media/day-53/scene-04-web.mp4",
       "imageUrl": "/media/day-53/scene-04.jpg",
       "caption": {
         "text": "五彩凤凰掠过层峦叠嶂的青绿南山与碧蓝大海，为《南山经》画上圆满句号",
