@@ -260,158 +260,112 @@ h1 .reader-unit {
   animation: book-pull-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* ====== E-Book Reader Realistic Paper & 3D Page-Turn Animations ====== */
-.ebook-desk-bg {
-  background-color: #EFE5D3;
-  background-image:
-    radial-gradient(ellipse 85% 60% at 50% 0%, rgba(255, 250, 238, 0.85), transparent 70%),
-    linear-gradient(180deg, #F4EBDC 0%, #EADBC3 100%);
+/* ====== Apple Books Style Minimalist Paper & Page Curl ====== */
+.apple-books-paper {
+  background-color: #FCF9F2;
 }
 
-.ebook-stage {
-  perspective: 2200px;
+/* Ultra-subtle center spine fold for iPad Landscape 2-page spread */
+.apple-books-gutter {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(60, 42, 20, 0.025) 35%,
+    rgba(60, 42, 20, 0.075) 50%,
+    rgba(60, 42, 20, 0.025) 65%,
+    transparent 100%
+  );
 }
 
-/* Hardcover book cover rim + stacked paper edges */
-.ebook-shell {
-  background: linear-gradient(180deg, #8F5E34 0%, #744924 100%);
-  box-shadow:
-    0 22px 48px -14px rgba(58, 34, 12, 0.38),
-    0 6px 16px -4px rgba(58, 34, 12, 0.22),
-    inset 0 1px 0 rgba(255, 234, 200, 0.4);
-}
-
-.ebook-page-paper {
-  background-color: #FFFDF7;
-  background-image: radial-gradient(circle at 50% 0%, rgba(255, 248, 230, 0.5), transparent 75%);
-}
-
-/* Realistic center gutter shadow for 2-page landscape spread */
-.ebook-left-gutter {
-  box-shadow:
-    inset -22px 0 26px -18px rgba(84, 52, 22, 0.24),
-    -4px 0 0 #F5ECDC,
-    -6px 0 0 #DFD1B8;
-}
-
-.ebook-right-gutter {
-  box-shadow:
-    inset 22px 0 26px -18px rgba(84, 52, 22, 0.24),
-    4px 0 0 #F5ECDC,
-    6px 0 0 #DFD1B8;
-}
-
-.ebook-single-edges {
-  box-shadow:
-    inset 16px 0 20px -16px rgba(84, 52, 22, 0.22),
-    4px 0 0 #F5ECDC,
-    7px 0 0 #DFD1B8,
-    0 12px 28px -8px rgba(62, 38, 16, 0.22);
-}
-
-/* 3D Spread Turning Leaf (Landscape 2-Page) */
-@keyframes spread-flip-next {
+/* Apple Books diagonal cylindrical paper-curl sweep (Next: right -> left) */
+@keyframes apple-curl-next-clip {
   0% {
-    transform: rotateY(0deg);
-    box-shadow: -8px 0 24px rgba(64, 38, 14, 0.14);
-    opacity: 0.96;
-  }
-  45% {
-    transform: rotateY(-88deg);
-    box-shadow: -28px 0 42px rgba(64, 38, 14, 0.34);
-    opacity: 0.98;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }
   100% {
-    transform: rotateY(-180deg);
-    box-shadow: 0 0 8px rgba(64, 38, 14, 0.05);
-    opacity: 0;
+    clip-path: polygon(0 0, -18% 0, 0% 100%, 0 100%);
   }
 }
 
-@keyframes spread-flip-prev {
+@keyframes apple-curl-next-roll {
   0% {
-    transform: rotateY(0deg);
-    box-shadow: 8px 0 24px rgba(64, 38, 14, 0.14);
-    opacity: 0.96;
-  }
-  45% {
-    transform: rotateY(88deg);
-    box-shadow: 28px 0 42px rgba(64, 38, 14, 0.34);
-    opacity: 0.98;
-  }
-  100% {
-    transform: rotateY(180deg);
-    box-shadow: 0 0 8px rgba(64, 38, 14, 0.05);
-    opacity: 0;
-  }
-}
-
-.animate-spread-flip-next {
-  transform-origin: left center;
-  backface-visibility: hidden;
-  animation: spread-flip-next 0.46s cubic-bezier(0.32, 0.72, 0.24, 1) forwards;
-}
-
-.animate-spread-flip-prev {
-  transform-origin: right center;
-  backface-visibility: hidden;
-  animation: spread-flip-prev 0.46s cubic-bezier(0.32, 0.72, 0.24, 1) forwards;
-}
-
-/* 3D Single Page Turn (Portrait 1-Page) */
-@keyframes single-flip-next {
-  0% {
-    transform: translateX(0) rotateY(0deg);
-    opacity: 0.96;
-  }
-  55% {
-    transform: translateX(-18%) rotateY(-58deg);
-    box-shadow: 24px 0 36px rgba(64, 38, 14, 0.28);
-    opacity: 0.92;
-  }
-  100% {
-    transform: translateX(-45%) rotateY(-108deg);
-    opacity: 0;
-  }
-}
-
-@keyframes single-flip-prev {
-  0% {
-    transform: translateX(-40%) rotateY(-95deg);
-    opacity: 0.25;
-  }
-  55% {
-    transform: translateX(-12%) rotateY(-38deg);
-    box-shadow: 24px 0 36px rgba(64, 38, 14, 0.26);
+    left: 100%;
     opacity: 0.95;
+    transform: rotate(-10deg) scaleX(0.45);
   }
-  100% {
-    transform: translateX(0) rotateY(0deg);
-    opacity: 0;
-  }
-}
-
-.animate-single-flip-next {
-  transform-origin: left center;
-  animation: single-flip-next 0.42s cubic-bezier(0.32, 0.72, 0.24, 1) forwards;
-}
-
-.animate-single-flip-prev {
-  transform-origin: left center;
-  animation: single-flip-prev 0.42s cubic-bezier(0.32, 0.72, 0.24, 1) forwards;
-}
-
-@keyframes page-content-reveal {
-  0% {
-    opacity: 0.35;
-    transform: scale(0.992);
-  }
-  100% {
+  20% {
     opacity: 1;
-    transform: scale(1);
+    transform: rotate(-11deg) scaleX(1);
+  }
+  85% {
+    opacity: 1;
+    transform: rotate(-9deg) scaleX(1.05);
+  }
+  100% {
+    left: -26%;
+    opacity: 0;
+    transform: rotate(-7deg) scaleX(0.7);
   }
 }
 
-.animate-page-reveal {
-  animation: page-content-reveal 0.32s ease-out;
+/* Apple Books diagonal cylindrical paper-curl sweep (Prev: left -> right) */
+@keyframes apple-curl-prev-clip {
+  0% {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+  100% {
+    clip-path: polygon(0 0, 118% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes apple-curl-prev-roll {
+  0% {
+    left: -20%;
+    opacity: 0.95;
+    transform: rotate(-9deg) scaleX(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: rotate(-10deg) scaleX(1.05);
+  }
+  85% {
+    opacity: 1;
+    transform: rotate(-11deg) scaleX(1);
+  }
+  100% {
+    left: 105%;
+    opacity: 0;
+    transform: rotate(-9deg) scaleX(0.5);
+  }
+}
+
+.apple-curl-roll-body {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(232, 226, 214, 0.96) 7%,
+    #FFFFFF 28%,
+    #FCF9F2 56%,
+    #ECE6D9 84%,
+    rgba(60, 48, 34, 0.18) 100%
+  );
+  box-shadow:
+    -18px 0 32px -6px rgba(32, 24, 16, 0.16),
+    16px 0 28px -4px rgba(32, 24, 16, 0.22);
+}
+
+.animate-apple-curl-next-roll {
+  animation: apple-curl-next-roll 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
+}
+
+.animate-apple-curl-prev-roll {
+  animation: apple-curl-prev-roll 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
+}
+
+.animate-apple-curl-next-mask {
+  animation: apple-curl-next-clip 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
+}
+
+.animate-apple-curl-prev-mask {
+  animation: apple-curl-prev-clip 0.44s cubic-bezier(0.28, 0.72, 0.24, 1) forwards;
 }
