@@ -139,43 +139,26 @@ function paginateArticle(article: ArticleData): BookPage[] {
   }));
 }
 
-/**
- * Pure geometric Apple Books conical page-curl math:
- * Given progress `p` in [0, 1] (0 = flat on right edge, 1 = completely turned off left edge),
- * returns exact coordinates in [0..100] SVG/clip-path percentage space for:
- * - The diagonal fold seam (tx, 0) -> (bx, 100)
- * - The tapered folded-back white paper flap (wider at top with a soft curved lip, narrowing toward bottom)
- * - The soft cast shadow on the revealed underlying page immediately to the right of the fold seam
- */
 function computeAppleBooksCurl(p: number) {
   const t = Math.max(0, Math.min(1, p));
-  // Diagonal fold seam: top leads bottom for the signature Apple Books tapered paper curl
-  const tx = 100 - t * 136; // 100 -> -36
-  const bx = 100 - t * 94;  // 100 -> +6
+  const tx = 100 - t * 136;
+  const bx = 100 - t * 94;
 
-  // Tapered folded-back paper width (grows smoothly as page peels, widest near top, tapering down)
   const peelTop = Math.max(0, 100 - tx);
   const peelBot = Math.max(0, 100 - bx);
   const flapTopW = Math.min(34, peelTop * 0.48);
   const flapBotW = Math.min(11, peelBot * 0.24);
 
-  // Outer curled left edge of the folded-back paper flap
   const outerTopX = tx - flapTopW;
-  const outerTopY = Math.min(7.5, flapTopW * 0.22); // top corner dips naturally due to diagonal fold
+  const outerTopY = Math.min(7.5, flapTopW * 0.22);
   const outerBotX = bx - flapBotW;
 
-  // Curved top lip control point where paper arches softly over
   const archCtrlX = tx - flapTopW * 0.32;
   const archCtrlY = -outerTopY * 0.35;
 
-  // Soft cast shadow band on the newly revealed page just to the right of the fold seam
-  const shadowSpan = Math.min(13, 3 + Math.sin(t * Math.PI) * 11);
+  const shadowSpan = Math.min(11, 2.5 + Math.sin(t * Math.PI) * 9);
+  const leftShadowSpan = Math.min(8.5, 2 + Math.sin(t * Math.PI) * 6.5);
 
-  // Fade out smoothly at the very start/end so there's zero pop
-  const edgeFade =
-    t < 0.04 ? t / 0.04 : t > 0.92 ? (1 - t) / 0.08 : 1;
-
-  // Unit normal pointing perpendicular to the diagonal fold seam (to the right)
   const dxFold = bx - tx;
   const dyFold = 100;
   const lenFold = Math.hypot(dxFold, dyFold) || 100;
@@ -184,6 +167,16 @@ function computeAppleBooksCurl(p: number) {
   const midX = (tx + bx) / 2;
   const midY = 50;
   const midFlapW = (flapTopW + flapBotW) / 2;
+
+  const dxOuter = outerBotX - outerTopX;
+  const dyOuter = 100 - outerTopY;
+  const lenOuter = Math.hypot(dxOuter, dyOuter) || 100;
+  const onx = dyOuter / lenOuter;
+  const ony = -dxOuter / lenOuter;
+  const outerMidX = (outerTopX + outerBotX) / 2;
+  const outerMidY = (outerTopY + 100) / 2;
+
+  const edgeFade = t < 0.04 ? t / 0.04 : t > 0.92 ? (1 - t) / 0.08 : 1;
 
   return {
     tx,
@@ -194,25 +187,24 @@ function computeAppleBooksCurl(p: number) {
     archCtrlX,
     archCtrlY,
     shadowSpan,
+    leftShadowSpan,
     midX,
     midY,
     shadowEndX: midX + nx * shadowSpan,
     shadowEndY: midY + ny * shadowSpan,
     flapGradStartX: midX - nx * Math.max(4, midFlapW),
     flapGradStartY: midY - ny * Math.max(4, midFlapW),
+    outerMidX,
+    outerMidY,
+    leftShadowEndX: outerMidX - onx * leftShadowSpan,
+    leftShadowEndY: outerMidY - ony * leftShadowSpan,
     edgeFade: Math.max(0, Math.min(1, edgeFade)),
   };
 }
 
 interface ActiveTurn {
-  /** Page index sitting on the TOP (being peeled away on next, or peeled back in on prev) */
   topIdx: number;
-  /** Page index sitting UNDERNEATH (revealed to the right of the fold seam) */
   bottomIdx: number;
-  /** 0 = topIdx fully visible, 1 = bottomIdx fully visible */
-  progress: number;
-  /** Target index once the turn completes */
-  targetIdx: number;
 }
 
 export function ReaderPage({
@@ -254,11 +246,79 @@ export function ReaderPage({
   const totalPages = pages.length;
 
   const [pageIdx, setPageIdx] = useState(0);
+  // React state ONLY toggles when a turn starts or finishes (ZERO React re-renders per frame!)
   const [activeTurn, setActiveTurn] = useState<ActiveTurn | null>(null);
+  const initialProgressRef = useRef<number>(0);
+
+  // Direct DOM refs mutated at locked 60fps during curl animation & finger drag
+  const clipLayerRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const rightShadowPolyRef = useRef<SVGPolygonElement | null>(null);
+  const leftShadowPolyRef = useRef<SVGPolygonElement | null>(null);
+  const flapPathRef = useRef<SVGPathElement | null>(null);
+  const rightGradRef = useRef<SVGLinearGradientElement | null>(null);
+  const leftGradRef = useRef<SVGLinearGradientElement | null>(null);
+  const flapGradRef = useRef<SVGLinearGradientElement | null>(null);
 
   const rafRef = useRef<number | null>(null);
   const leftScrollRef = useRef<HTMLDivElement | null>(null);
   const rightScrollRef = useRef<HTMLDivElement | null>(null);
+
+  // Apply curl geometry directly to DOM with zero React reconciliation overhead
+  const applyCurlToDom = useCallback((p: number) => {
+    const g = computeAppleBooksCurl(p);
+    if (clipLayerRef.current) {
+      const clip = `polygon(-60% 0%, ${g.tx.toFixed(2)}% 0%, ${g.bx.toFixed(2)}% 100%, -60% 100%)`;
+      clipLayerRef.current.style.clipPath = clip;
+      (clipLayerRef.current.style as CSSStyleDeclaration & { webkitClipPath?: string }).webkitClipPath = clip;
+    }
+    if (svgRef.current) {
+      svgRef.current.style.opacity = g.edgeFade.toFixed(3);
+    }
+    if (rightGradRef.current) {
+      rightGradRef.current.setAttribute('x1', g.midX.toFixed(2));
+      rightGradRef.current.setAttribute('y1', g.midY.toFixed(2));
+      rightGradRef.current.setAttribute('x2', g.shadowEndX.toFixed(2));
+      rightGradRef.current.setAttribute('y2', g.shadowEndY.toFixed(2));
+    }
+    if (leftGradRef.current) {
+      leftGradRef.current.setAttribute('x1', g.outerMidX.toFixed(2));
+      leftGradRef.current.setAttribute('y1', g.outerMidY.toFixed(2));
+      leftGradRef.current.setAttribute('x2', g.leftShadowEndX.toFixed(2));
+      leftGradRef.current.setAttribute('y2', g.leftShadowEndY.toFixed(2));
+    }
+    if (flapGradRef.current) {
+      flapGradRef.current.setAttribute('x1', g.flapGradStartX.toFixed(2));
+      flapGradRef.current.setAttribute('y1', g.flapGradStartY.toFixed(2));
+      flapGradRef.current.setAttribute('x2', g.midX.toFixed(2));
+      flapGradRef.current.setAttribute('y2', g.midY.toFixed(2));
+    }
+    if (rightShadowPolyRef.current) {
+      rightShadowPolyRef.current.setAttribute(
+        'points',
+        `${g.tx.toFixed(2)},0 ${(g.tx + g.shadowSpan).toFixed(2)},0 ${(g.bx + g.shadowSpan).toFixed(2)},100 ${g.bx.toFixed(2)},100`
+      );
+    }
+    if (leftShadowPolyRef.current) {
+      leftShadowPolyRef.current.setAttribute(
+        'points',
+        `${(g.outerTopX - g.leftShadowSpan).toFixed(2)},${g.outerTopY.toFixed(2)} ${g.outerTopX.toFixed(2)},${g.outerTopY.toFixed(2)} ${g.outerBotX.toFixed(2)},102 ${(g.outerBotX - g.leftShadowSpan).toFixed(2)},102`
+      );
+    }
+    if (flapPathRef.current) {
+      flapPathRef.current.setAttribute(
+        'd',
+        `M ${g.tx.toFixed(2)} 0 Q ${g.archCtrlX.toFixed(2)} ${g.archCtrlY.toFixed(2)} ${g.outerTopX.toFixed(2)} ${g.outerTopY.toFixed(2)} L ${g.outerBotX.toFixed(2)} 102 L ${g.bx.toFixed(2)} 102 Z`
+      );
+    }
+  }, []);
+
+  // Immediately paint initial frame right when activeTurn mounts
+  useEffect(() => {
+    if (activeTurn) {
+      applyCurlToDom(initialProgressRef.current);
+    }
+  }, [activeTurn, applyCurlToDom]);
 
   const stopAnim = useCallback(() => {
     if (rafRef.current !== null) {
@@ -294,7 +354,7 @@ export function ReaderPage({
   const canPrev = pageIdx > 0;
   const canNext = pageIdx < maxStartIdx;
 
-  // Smooth 60fps Apple Books curl animation from `startP` to `endP`
+  // Locked 60fps direct-DOM animation (zero React re-renders between start & end!)
   const animateCurl = useCallback(
     (
       topIdx: number,
@@ -302,19 +362,24 @@ export function ReaderPage({
       startP: number,
       endP: number,
       finalPageIdx: number,
-      durationMs = 420
+      durationMs = 380
     ) => {
       stopAnim();
-      const startTime = performance.now();
+      initialProgressRef.current = startP;
+      setActiveTurn((prev) =>
+        prev && prev.topIdx === topIdx && prev.bottomIdx === bottomIdx
+          ? prev
+          : { topIdx, bottomIdx }
+      );
 
+      const startTime = performance.now();
       const tick = (now: number) => {
         const raw = Math.min(1, (now - startTime) / durationMs);
-        // Smooth Apple cubic ease-out
         const eased = 1 - Math.pow(1 - raw, 3);
         const curP = startP + (endP - startP) * eased;
+        applyCurlToDom(curP);
 
         if (raw < 1) {
-          setActiveTurn({ topIdx, bottomIdx, progress: curP, targetIdx: finalPageIdx });
           rafRef.current = requestAnimationFrame(tick);
         } else {
           rafRef.current = null;
@@ -325,10 +390,9 @@ export function ReaderPage({
         }
       };
 
-      setActiveTurn({ topIdx, bottomIdx, progress: startP, targetIdx: finalPageIdx });
       rafRef.current = requestAnimationFrame(tick);
     },
-    [stopAnim]
+    [applyCurlToDom, stopAnim]
   );
 
   const turnToIndex = useCallback(
@@ -336,11 +400,9 @@ export function ReaderPage({
       const clamped = Math.max(0, Math.min(maxStartIdx, targetIdx));
       if (clamped === pageIdx) return;
       if (clamped > pageIdx) {
-        // Next: peel current page (top) away from 0 -> 1 revealing target (bottom)
-        animateCurl(pageIdx, clamped, 0.01, 1, clamped, 430);
+        animateCurl(pageIdx, clamped, 0.01, 1, clamped, 380);
       } else {
-        // Prev: unroll target page (top) back across current page (bottom) from 0.99 -> 0
-        animateCurl(clamped, pageIdx, 0.99, 0, clamped, 430);
+        animateCurl(clamped, pageIdx, 0.99, 0, clamped, 380);
       }
     },
     [animateCurl, maxStartIdx, pageIdx]
@@ -370,21 +432,20 @@ export function ReaderPage({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleNext, handlePrev]);
 
-  // Tactile iPhone/iPad finger-tracking swipe gesture
+  // Zero-rerender finger-following swipe gesture
   const swipeRef = useRef<{
     x: number;
     y: number;
     locked: 'none' | 'horiz' | 'vert';
     dir: 'next' | 'prev' | null;
     progress: number;
-    ignore: boolean;
+    mounted: boolean;
   } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length !== 1) return;
     const target = e.target as HTMLElement | null;
-    const ignore = Boolean(target?.closest('canvas, input[type="range"], button'));
-    if (ignore) return;
+    if (target?.closest('canvas, input[type="range"], button')) return;
     stopAnim();
     swipeRef.current = {
       x: e.touches[0].clientX,
@@ -392,13 +453,13 @@ export function ReaderPage({
       locked: 'none',
       dir: null,
       progress: 0,
-      ignore: false,
+      mounted: false,
     };
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     const st = swipeRef.current;
-    if (!st || st.ignore || e.touches.length !== 1) return;
+    if (!st || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - st.x;
     const dy = e.touches[0].clientY - st.y;
 
@@ -419,42 +480,43 @@ export function ReaderPage({
       const p = Math.max(0.01, Math.min(0.96, Math.abs(dx) / (w * 0.72)));
       st.dir = 'next';
       st.progress = p;
-      setActiveTurn({
-        topIdx: pageIdx,
-        bottomIdx: pageIdx + step,
-        progress: p,
-        targetIdx: pageIdx + step,
-      });
+      initialProgressRef.current = p;
+      if (!st.mounted) {
+        st.mounted = true;
+        setActiveTurn({ topIdx: pageIdx, bottomIdx: pageIdx + step });
+      } else {
+        applyCurlToDom(p);
+      }
     } else if (dx > 0 && canPrev) {
       const p = Math.max(0.04, Math.min(0.99, 1 - dx / (w * 0.72)));
       st.dir = 'prev';
       st.progress = p;
-      setActiveTurn({
-        topIdx: pageIdx - step,
-        bottomIdx: pageIdx,
-        progress: p,
-        targetIdx: pageIdx - step,
-      });
+      initialProgressRef.current = p;
+      if (!st.mounted) {
+        st.mounted = true;
+        setActiveTurn({ topIdx: pageIdx - step, bottomIdx: pageIdx });
+      } else {
+        applyCurlToDom(p);
+      }
     }
   };
 
   const handleTouchEnd = () => {
     const st = swipeRef.current;
     swipeRef.current = null;
-    if (!st || st.ignore || st.locked !== 'horiz' || !st.dir) return;
+    if (!st || st.locked !== 'horiz' || !st.dir) return;
 
     if (st.dir === 'next') {
       if (st.progress > 0.16) {
-        animateCurl(pageIdx, pageIdx + step, st.progress, 1, pageIdx + step, 300);
+        animateCurl(pageIdx, pageIdx + step, st.progress, 1, pageIdx + step, 260);
       } else {
-        // Snap gently back
-        animateCurl(pageIdx, pageIdx + step, st.progress, 0, pageIdx, 200);
+        animateCurl(pageIdx, pageIdx + step, st.progress, 0, pageIdx, 180);
       }
     } else {
       if (st.progress < 0.84) {
-        animateCurl(pageIdx - step, pageIdx, st.progress, 0, pageIdx - step, 300);
+        animateCurl(pageIdx - step, pageIdx, st.progress, 0, pageIdx - step, 260);
       } else {
-        animateCurl(pageIdx - step, pageIdx, st.progress, 1, pageIdx, 200);
+        animateCurl(pageIdx - step, pageIdx, st.progress, 1, pageIdx, 180);
       }
     }
   };
@@ -707,8 +769,6 @@ export function ReaderPage({
     );
   };
 
-  const curlGeom = activeTurn ? computeAppleBooksCurl(activeTurn.progress) : null;
-
   const totalStops = isSpread ? Math.ceil(totalPages / 2) : totalPages;
   const currentStop = isSpread ? Math.floor(pageIdx / 2) : pageIdx;
   const percentRead = Math.round(((currentStop + 1) / Math.max(1, totalStops)) * 100);
@@ -801,7 +861,7 @@ export function ReaderPage({
       </header>
 
       {/* ============================================================
-          FULL-BLEED READING CANVAS + TRUE GEOMETRIC APPLE BOOKS CURL
+          FULL-BLEED READING CANVAS + ZERO-RERENDER 60FPS APPLE BOOKS CURL
          ============================================================ */}
       <main
         className="relative flex-1 min-h-0 w-full overflow-hidden"
@@ -809,83 +869,58 @@ export function ReaderPage({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Layer 1 (Bottom): Revealed Next Page during turn, or Active Page at rest */}
+        {/* Layer 1 (Bottom): Revealed destination page during curl, or active page at rest */}
         <div className="absolute inset-0">
           {activeTurn
             ? renderBookSurface(activeTurn.bottomIdx, false)
             : renderBookSurface(pageIdx, true)}
         </div>
 
-        {/* Layer 2 (Middle) & Layer 3 (Top): Clipped Outgoing Page + Tapered Folded Paper Flap */}
-        {activeTurn && curlGeom && (
+        {/* Layer 2 & Layer 3: Direct-DOM-updated clipped outgoing page + GPU-friendly SVG flap (NO blur filter!) */}
+        {activeTurn && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-            {/* Clipped Outgoing Page — sits flush to the LEFT of the diagonal fold seam */}
             <div
-              className="absolute inset-0"
-              style={{
-                clipPath: `polygon(-60% 0%, ${curlGeom.tx}% 0%, ${curlGeom.bx}% 100%, -60% 100%)`,
-              }}
+              ref={clipLayerRef}
+              className="absolute inset-0 will-change-[clip-path]"
             >
               {renderBookSurface(activeTurn.topIdx, false)}
             </div>
 
-            {/* Precision SVG Folded Paper Flap + Dual Realistic Paper Shadows */}
             <svg
+              ref={svgRef}
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               className="absolute inset-0 h-full w-full"
-              style={{ opacity: curlGeom.edgeFade }}
             >
               <defs>
-                {/* Soft cast shadow perpendicular to the diagonal fold seam */}
-                <linearGradient
-                  id="curl-under-shadow"
-                  gradientUnits="userSpaceOnUse"
-                  x1={curlGeom.midX}
-                  y1={curlGeom.midY}
-                  x2={curlGeom.shadowEndX}
-                  y2={curlGeom.shadowEndY}
-                >
-                  <stop offset="0%" stopColor="#1F1810" stopOpacity="0.18" />
-                  <stop offset="35%" stopColor="#1F1810" stopOpacity="0.06" />
+                {/* Right-side soft shadow cast onto revealed page */}
+                <linearGradient ref={rightGradRef} id="curl-right-shadow" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#1F1810" stopOpacity="0.16" />
+                  <stop offset="40%" stopColor="#1F1810" stopOpacity="0.05" />
                   <stop offset="100%" stopColor="#1F1810" stopOpacity="0" />
                 </linearGradient>
 
-                {/* Silky curved paper backside lighting perpendicular to the diagonal crease */}
-                <linearGradient
-                  id="curl-flap-paper"
-                  gradientUnits="userSpaceOnUse"
-                  x1={curlGeom.flapGradStartX}
-                  y1={curlGeom.flapGradStartY}
-                  x2={curlGeom.midX}
-                  y2={curlGeom.midY}
-                >
-                  <stop offset="0%" stopColor="#EFECE5" />
-                  <stop offset="18%" stopColor="#FAF8F3" />
-                  <stop offset="68%" stopColor="#FFFFFF" />
-                  <stop offset="90%" stopColor="#F5F1E8" />
-                  <stop offset="98%" stopColor="#DFD9CC" />
-                  <stop offset="100%" stopColor="#C9C1B2" />
+                {/* Left-side soft shadow cast by curled paper flap onto remaining page (pure gradient = 60fps!) */}
+                <linearGradient ref={leftGradRef} id="curl-left-shadow" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#1F1810" stopOpacity="0.14" />
+                  <stop offset="45%" stopColor="#1F1810" stopOpacity="0.04" />
+                  <stop offset="100%" stopColor="#1F1810" stopOpacity="0" />
                 </linearGradient>
 
-                {/* Soft drop shadow cast by the curled flap's left outer edge onto the outgoing page */}
-                <filter id="curl-flap-drop" x="-40%" y="-15%" width="180%" height="130%">
-                  <feDropShadow dx="-1.8" dy="0.8" stdDeviation="2.1" floodColor="#1D160E" floodOpacity="0.22" />
-                </filter>
+                {/* Clean silky curved white paper backside (no text ghosting) */}
+                <linearGradient ref={flapGradRef} id="curl-flap-paper" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#F3F0E9" />
+                  <stop offset="16%" stopColor="#FAF8F3" />
+                  <stop offset="68%" stopColor="#FFFFFF" />
+                  <stop offset="91%" stopColor="#F5F1E8" />
+                  <stop offset="98%" stopColor="#E1DBCF" />
+                  <stop offset="100%" stopColor="#CEC6B8" />
+                </linearGradient>
               </defs>
 
-              {/* Shadow cast right onto the newly revealed page */}
-              <polygon
-                points={`${curlGeom.tx},0 ${curlGeom.tx + curlGeom.shadowSpan},0 ${curlGeom.bx + curlGeom.shadowSpan},100 ${curlGeom.bx},100`}
-                fill="url(#curl-under-shadow)"
-              />
-
-              {/* Folded-back tapered paper flap with soft curved top lip (exact Apple Books silhouette!) */}
-              <path
-                d={`M ${curlGeom.tx} 0 Q ${curlGeom.archCtrlX} ${curlGeom.archCtrlY} ${curlGeom.outerTopX} ${curlGeom.outerTopY} L ${curlGeom.outerBotX} 102 L ${curlGeom.bx} 102 Z`}
-                fill="url(#curl-flap-paper)"
-                filter="url(#curl-flap-drop)"
-              />
+              <polygon ref={rightShadowPolyRef} fill="url(#curl-right-shadow)" />
+              <polygon ref={leftShadowPolyRef} fill="url(#curl-left-shadow)" />
+              <path ref={flapPathRef} fill="url(#curl-flap-paper)" />
             </svg>
           </div>
         )}
