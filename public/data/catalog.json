@@ -69,6 +69,12 @@
       "name": "少年福尔摩斯",
       "color": "#B45309",
       "icon": "🕵️"
+    },
+    {
+      "id": "physics",
+      "name": "奇妙的物理",
+      "color": "#2563EB",
+      "icon": "⚡"
     }
   ],
   "days": [
@@ -1030,6 +1036,38 @@
       "badge": {
         "icon": "🌇",
         "name": "心灵小画家"
+      }
+    },
+    {
+      "day": 74,
+      "id": "day-74",
+      "categoryId": "physics",
+      "title": "公交车突然刹车，人为什么会往前冲？聊聊藏在身边的“惯性”",
+      "summary": "原来世界上的物体都是“小懒虫”，喜欢保持原来的样子！",
+      "badgeIcon": "🚌",
+      "status": "ready",
+      "coverImage": "/media/day-74/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-74.json",
+      "badge": {
+        "icon": "🚌",
+        "name": "惯性小侦探"
+      }
+    },
+    {
+      "day": 75,
+      "id": "day-75",
+      "categoryId": "physics",
+      "title": "几万吨的大铁船，为什么浮在海面上不会沉？",
+      "summary": "一颗小铁钉咕咚沉水底，大铁船却稳稳浮着——聊聊神奇的“浮力”！",
+      "badgeIcon": "🚢",
+      "status": "ready",
+      "coverImage": "/media/day-75/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-75.json",
+      "badge": {
+        "icon": "🚢",
+        "name": "浮力航海家"
       }
     }
   ]
