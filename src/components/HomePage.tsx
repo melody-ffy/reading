@@ -43,7 +43,6 @@ function shuffleArray<T>(items: T[]): T[] {
 
 interface BookCardProps {
   day: CatalogDay;
-  footerLabel: string;
   isDone: boolean;
   onSelect: (day: CatalogDay) => void;
   fullWidth?: boolean;
@@ -51,7 +50,6 @@ interface BookCardProps {
 
 function UniformBookCard({
   day,
-  footerLabel,
   isDone,
   onSelect,
   fullWidth = false,
@@ -105,30 +103,22 @@ function UniformBookCard({
         )}
       </div>
 
-      {/* Uniform Fixed-Height Title Area */}
-      <div className="flex h-[82px] sm:h-[88px] flex-col justify-between p-3">
+      {/* Uniform Fixed-Height Title Area (Clean: title only) */}
+      <div className="flex h-[58px] sm:h-[64px] items-center px-3 py-2">
         <h3 className="text-[13px] sm:text-[14px] font-bold leading-snug text-[#26231F] line-clamp-2">
           {day.title}
         </h3>
-
-        <div className="flex items-center justify-between gap-1 text-[11px] text-stone-400">
-          <span className="truncate font-medium">{footerLabel}</span>
-          <span className={`shrink-0 ${isDone ? 'opacity-100' : 'opacity-65'}`}>
-            {day.badgeIcon}
-          </span>
-        </div>
       </div>
     </button>
   );
 }
 
 interface ShelfSectionProps {
-  icon: string;
-  title: string;
-  subtitle: string;
+  icon?: string;
+  title?: string;
+  subtitle?: string;
   items: CatalogDay[];
   completedSet: Set<string>;
-  getFooterLabel: (day: CatalogDay, idx: number) => string;
   onSelectDay: (day: CatalogDay) => void;
   onOpenAll?: () => void;
   extraAction?: React.ReactNode;
@@ -140,12 +130,12 @@ function HorizontalBookShelf({
   subtitle,
   items,
   completedSet,
-  getFooterLabel,
   onSelectDay,
   onOpenAll,
   extraAction,
 }: ShelfSectionProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const hasHeading = Boolean(title);
 
   const scrollShelf = (dir: -1 | 1) => {
     const el = scrollerRef.current;
@@ -154,73 +144,90 @@ function HorizontalBookShelf({
   };
 
   return (
-    <section className="border-t border-stone-200/75 py-6 first:border-t-0 sm:py-7">
-      <div className="mb-3.5 flex items-end justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {onOpenAll ? (
-          <button
-            type="button"
-            onClick={onOpenAll}
-            className="group min-w-0 text-left cursor-pointer"
-          >
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl sm:text-2xl leading-none">{icon}</span>
-              <h2 className="text-xl sm:text-[23px] font-extrabold tracking-tight text-[#1E1C19] group-hover:text-amber-700 transition-colors">
-                {title}
-              </h2>
-              <ChevronRight className="h-5 w-5 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-600" />
-            </div>
-            <p className="mt-0.5 text-xs sm:text-sm text-stone-500 line-clamp-1">
-              {subtitle}
-            </p>
-          </button>
-        ) : (
-          <div className="min-w-0 text-left">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl sm:text-2xl leading-none">{icon}</span>
-              <h2 className="text-xl sm:text-[23px] font-extrabold tracking-tight text-[#1E1C19]">
-                {title}
-              </h2>
-            </div>
-            <p className="mt-0.5 text-xs sm:text-sm text-stone-500 line-clamp-1">
-              {subtitle}
-            </p>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2 shrink-0">
-          {extraAction}
-          {items.length > 3 && (
-            <div className="hidden md:flex items-center gap-1.5">
+    <section
+      className={`border-t border-stone-200/75 first:border-t-0 ${
+        hasHeading ? 'py-6 sm:py-7' : 'pt-4 pb-6 sm:pt-5 sm:pb-7'
+      }`}
+    >
+      {(hasHeading || extraAction || items.length > 3) && (
+        <div
+          className={`${
+            hasHeading ? 'mb-3.5' : 'mb-2.5'
+          } flex items-end justify-between gap-3 px-4 sm:px-6 lg:px-8`}
+        >
+          {hasHeading ? (
+            onOpenAll ? (
               <button
                 type="button"
-                onClick={() => scrollShelf(-1)}
-                aria-label={`向左滑动${title}`}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
+                onClick={onOpenAll}
+                className="group min-w-0 text-left cursor-pointer"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <div className="flex items-center gap-1.5">
+                  {icon && <span className="text-xl sm:text-2xl leading-none">{icon}</span>}
+                  <h2 className="text-xl sm:text-[23px] font-extrabold tracking-tight text-[#1E1C19] group-hover:text-amber-700 transition-colors">
+                    {title}
+                  </h2>
+                  <ChevronRight className="h-5 w-5 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-600" />
+                </div>
+                {subtitle && (
+                  <p className="mt-0.5 text-xs sm:text-sm text-stone-500 line-clamp-1">
+                    {subtitle}
+                  </p>
+                )}
               </button>
-              <button
-                type="button"
-                onClick={() => scrollShelf(1)}
-                aria-label={`向右滑动${title}`}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+            ) : (
+              <div className="min-w-0 text-left">
+                <div className="flex items-center gap-1.5">
+                  {icon && <span className="text-xl sm:text-2xl leading-none">{icon}</span>}
+                  <h2 className="text-xl sm:text-[23px] font-extrabold tracking-tight text-[#1E1C19]">
+                    {title}
+                  </h2>
+                </div>
+                {subtitle && (
+                  <p className="mt-0.5 text-xs sm:text-sm text-stone-500 line-clamp-1">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+            )
+          ) : (
+            <div />
           )}
+
+          <div className="flex items-center gap-2 shrink-0">
+            {extraAction}
+            {items.length > 3 && (
+              <div className="hidden md:flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => scrollShelf(-1)}
+                  aria-label={`向左滑动${title || '书架'}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollShelf(1)}
+                  aria-label={`向右滑动${title || '书架'}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <div
         ref={scrollerRef}
         className="flex gap-3.5 sm:gap-4 overflow-x-auto px-4 pt-1 pb-3 sm:px-6 lg:px-8 snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-8 no-scrollbar"
       >
-        {items.map((day, idx) => (
+        {items.map((day) => (
           <UniformBookCard
             key={day.id}
             day={day}
-            footerLabel={getFooterLabel(day, idx)}
             isDone={completedSet.has(day.id)}
             onSelect={onSelectDay}
           />
@@ -239,12 +246,6 @@ export function HomePage({
   const [shuffleSeed, setShuffleSeed] = useState(0);
 
   const completedSet = useMemo(() => new Set(completedDays), [completedDays]);
-
-  const categoryMap = useMemo(() => {
-    const map = new Map<string, Category>();
-    catalog.categories.forEach((cat) => map.set(cat.id, cat));
-    return map;
-  }, [catalog.categories]);
 
   // Fresh random permutation on every page open (and when tapping "换一换")
   const shuffledAllReady = useMemo(() => {
@@ -315,24 +316,16 @@ export function HomePage({
 
       {/* Main Uniform Horizontal Shelves */}
       <main className="mx-auto max-w-6xl">
-        {/* Top Row: Randomly Shuffled Unread Books (Fresh order every time you open!) */}
+        {/* Top Row: Randomly Shuffled Unread Books (Clean headerless row + compact shuffle) */}
         <HorizontalBookShelf
-          icon="🎲"
-          title={unreadRandomBooks.length > 0 ? '未读随机推荐' : '全部已读 · 随机重温'}
-          subtitle={
-            unreadRandomBooks.length > 0
-              ? `每次打开都会随机打乱 · 还剩 ${unreadRandomBooks.length} 本新故事等你翻开`
-              : '太厉害啦！全部故事都读完啦，随机挑一本再看一遍吧'
-          }
           items={randomShelfItems}
           completedSet={completedSet}
-          getFooterLabel={(day) => categoryMap.get(day.categoryId)?.name ?? `第 ${day.day} 篇`}
           onSelectDay={onSelectDay}
           extraAction={
             <button
               type="button"
               onClick={() => setShuffleSeed((s) => s + 1)}
-              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100 active:scale-95 cursor-pointer"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>换一换</span>
@@ -353,7 +346,6 @@ export function HomePage({
               subtitle={`${tagline} · ${items.length} 篇${readCount > 0 ? `（已读 ${readCount}）` : ''}`}
               items={items}
               completedSet={completedSet}
-              getFooterLabel={(_, idx) => `第 ${idx + 1} 篇`}
               onSelectDay={onSelectDay}
               onOpenAll={() => setExpandedCategory(category)}
             />
@@ -400,11 +392,10 @@ export function HomePage({
 
             <div className="overflow-y-auto p-4 sm:p-6">
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 sm:gap-4">
-                {expandedItems.map((day, idx) => (
+                {expandedItems.map((day) => (
                   <UniformBookCard
                     key={day.id}
                     day={day}
-                    footerLabel={`第 ${idx + 1} 篇`}
                     isDone={completedSet.has(day.id)}
                     fullWidth
                     onSelect={(picked) => {
