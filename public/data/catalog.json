@@ -267,7 +267,7 @@
       "badgeIcon": "🔦",
       "status": "ready",
       "coverImage": "/media/day-06/scene-01-web.jpg",
-      "hasVideo": false,
+      "hasVideo": true,
       "dataFile": "/data/articles/day-06.json"
     },
     {
@@ -1068,6 +1068,22 @@
       "badge": {
         "icon": "🚢",
         "name": "浮力航海家"
+      }
+    },
+    {
+      "day": 76,
+      "id": "day-76",
+      "categoryId": "physics",
+      "title": "冬天脱毛衣为什么会“噼啪”响？聊聊爱跳小火花的“静电”",
+      "summary": "气球吸起小纸片、门把手突然“电”你一下——揭开小小电荷搬家的秘密！",
+      "badgeIcon": "⚡",
+      "status": "ready",
+      "coverImage": "/media/day-76/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-76.json",
+      "badge": {
+        "icon": "⚡",
+        "name": "静电小魔法师"
       }
     }
   ]
