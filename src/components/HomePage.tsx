@@ -61,51 +61,49 @@ function UniformBookCard({
       type="button"
       disabled={!isReady}
       onClick={() => isReady && onSelect(day)}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl bg-[#FFFDF9] text-left transition-all duration-200 ${
-        fullWidth ? 'w-full' : 'w-[164px] sm:w-[192px] shrink-0 snap-start'
+      className={`group relative overflow-hidden rounded-l-[5px] rounded-r-[12px] bg-amber-50 text-left transition-all duration-200 aspect-[5/7] ${
+        fullWidth ? 'w-full' : 'w-[154px] sm:w-[176px] shrink-0 snap-start'
       } ${
         isReady
-          ? 'cursor-pointer shadow-[0_6px_20px_-6px_rgba(44,34,20,0.18)] ring-1 ring-stone-900/10 hover:-translate-y-1 hover:shadow-[0_14px_28px_-8px_rgba(44,34,20,0.24)] active:scale-[0.98]'
+          ? 'cursor-pointer shadow-[0_10px_24px_-8px_rgba(38,26,14,0.34),0_2px_6px_-1px_rgba(38,26,14,0.16)] ring-1 ring-black/10 hover:-translate-y-1.5 hover:shadow-[0_18px_32px_-10px_rgba(38,26,14,0.42)] active:scale-[0.98]'
           : 'cursor-not-allowed opacity-60 ring-1 ring-stone-200 grayscale-[0.35]'
       }`}
     >
-      {/* Uniform Cover Art Area */}
-      <div className="relative aspect-[16/11] w-full overflow-hidden bg-amber-50">
-        {day.coverImage ? (
-          <img
-            src={day.coverImage}
-            alt={day.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-stone-100 text-stone-400">
-            <span className="text-3xl">{day.badgeIcon}</span>
-            <span className="mt-1 inline-flex items-center gap-1 text-[11px]">
-              <Lock className="h-3 w-3" />
-              敬请期待
-            </span>
-          </div>
-        )}
-
-        {/* Subtle physical left-edge spine crease highlight */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/22 via-white/18 to-transparent"
+      {/* Full-Bleed Portrait Hardcover Book Image */}
+      {day.coverImage ? (
+        <img
+          src={day.coverImage}
+          alt={day.title}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-
-        {/* Completed Stamp */}
-        {isDone && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-emerald-500/95 px-2 py-0.5 text-[11px] font-bold text-white shadow-xs backdrop-blur-xs">
-            <CheckCircle2 className="h-3 w-3" />
-            <span>已读</span>
+      ) : (
+        <div className="flex h-full w-full flex-col items-center justify-center bg-stone-100 text-stone-400">
+          <span className="text-4xl">{day.badgeIcon}</span>
+          <span className="mt-2 inline-flex items-center gap-1 text-xs">
+            <Lock className="h-3.5 w-3.5" />
+            敬请期待
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Uniform Fixed-Height Title Area (Clean: title only) */}
-      <div className="flex h-[58px] sm:h-[64px] items-center px-3 py-2">
-        <h3 className="text-[13px] sm:text-[14px] font-bold leading-snug text-[#26231F] line-clamp-2">
+      {/* Subtle Apple Books physical left-edge spine groove highlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-3.5 bg-gradient-to-r from-black/28 via-white/22 to-transparent"
+      />
+
+      {/* Completed Stamp */}
+      {isDone && (
+        <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-0.5 rounded-full bg-emerald-500/95 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm backdrop-blur-xs">
+          <CheckCircle2 className="h-3 w-3" />
+          <span>已读</span>
+        </span>
+      )}
+
+      {/* Crisp Title Band Integrated Into Lower Book Cover */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/42 to-transparent px-3 pt-12 pb-3">
+        <h3 className="text-[13px] sm:text-[14px] font-extrabold leading-snug text-white line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
           {day.title}
         </h3>
       </div>
@@ -121,7 +119,7 @@ interface ShelfSectionProps {
   completedSet: Set<string>;
   onSelectDay: (day: CatalogDay) => void;
   onOpenAll?: () => void;
-  extraAction?: React.ReactNode;
+  leftAction?: React.ReactNode;
 }
 
 function HorizontalBookShelf({
@@ -132,7 +130,7 @@ function HorizontalBookShelf({
   completedSet,
   onSelectDay,
   onOpenAll,
-  extraAction,
+  leftAction,
 }: ShelfSectionProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const hasHeading = Boolean(title);
@@ -149,10 +147,10 @@ function HorizontalBookShelf({
         hasHeading ? 'py-6 sm:py-7' : 'pt-4 pb-6 sm:pt-5 sm:pb-7'
       }`}
     >
-      {(hasHeading || extraAction || items.length > 3) && (
+      {(hasHeading || leftAction || items.length > 3) && (
         <div
           className={`${
-            hasHeading ? 'mb-3.5' : 'mb-2.5'
+            hasHeading ? 'mb-3.5' : 'mb-3'
           } flex items-end justify-between gap-3 px-4 sm:px-6 lg:px-8`}
         >
           {hasHeading ? (
@@ -191,38 +189,35 @@ function HorizontalBookShelf({
               </div>
             )
           ) : (
-            <div />
+            <div className="flex items-center">{leftAction}</div>
           )}
 
-          <div className="flex items-center gap-2 shrink-0">
-            {extraAction}
-            {items.length > 3 && (
-              <div className="hidden md:flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => scrollShelf(-1)}
-                  aria-label={`向左滑动${title || '书架'}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollShelf(1)}
-                  aria-label={`向右滑动${title || '书架'}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            )}
-          </div>
+          {items.length > 3 && (
+            <div className="hidden md:flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollShelf(-1)}
+                aria-label={`向左滑动${title || '书架'}`}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollShelf(1)}
+                aria-label={`向右滑动${title || '书架'}`}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
       )}
 
       <div
         ref={scrollerRef}
-        className="flex gap-3.5 sm:gap-4 overflow-x-auto px-4 pt-1 pb-3 sm:px-6 lg:px-8 snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-8 no-scrollbar"
+        className="flex gap-3.5 sm:gap-4 overflow-x-auto px-4 pt-1 pb-4 sm:px-6 lg:px-8 snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-8 no-scrollbar"
       >
         {items.map((day) => (
           <UniformBookCard
@@ -316,16 +311,16 @@ export function HomePage({
 
       {/* Main Uniform Horizontal Shelves */}
       <main className="mx-auto max-w-6xl">
-        {/* Top Row: Randomly Shuffled Unread Books (Clean headerless row + compact shuffle) */}
+        {/* Top Row: Randomly Shuffled Unread Books (Left-aligned shuffle button) */}
         <HorizontalBookShelf
           items={randomShelfItems}
           completedSet={completedSet}
           onSelectDay={onSelectDay}
-          extraAction={
+          leftAction={
             <button
               type="button"
               onClick={() => setShuffleSeed((s) => s + 1)}
-              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100 active:scale-95 cursor-pointer"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>换一换</span>
