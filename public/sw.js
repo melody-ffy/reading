@@ -1,4 +1,4 @@
-const CACHE_NAME = 'winter-reading-v2';
+const CACHE_NAME = 'winter-reading-v3';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/data/catalog.json'];
 
 self.addEventListener('install', event => {
@@ -16,16 +16,18 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    if ((await caches.keys()).includes('winter-reading-v1')) {
-      const old = await caches.open('winter-reading-v1');
-      for (const request of await old.keys()) {
-        const path = new URL(request.url).pathname;
-        if (/^\/(media|data)\//.test(path) && !(await cache.match(request))) {
-          const response = await old.match(request);
-          if (response) await cache.put(request, response);
+    for (const oldName of ['winter-reading-v1', 'winter-reading-v2']) {
+      if ((await caches.keys()).includes(oldName)) {
+        const old = await caches.open(oldName);
+        for (const request of await old.keys()) {
+          const path = new URL(request.url).pathname;
+          if (/^\/(media|data)\//.test(path) && !(await cache.match(request))) {
+            const response = await old.match(request);
+            if (response) await cache.put(request, response);
+          }
         }
+        await caches.delete(oldName);
       }
-      await caches.delete('winter-reading-v1');
     }
     await self.clients.claim();
   })());
@@ -35,6 +37,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin ||
+      url.pathname.startsWith('/api/') ||
       req.headers.has('range') || url.pathname.endsWith('.mp4')) return;
 
   const page = req.mode === 'navigate' || ['/', '/index.html'].includes(url.pathname);
