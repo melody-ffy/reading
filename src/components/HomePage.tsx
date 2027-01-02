@@ -29,7 +29,7 @@ const CATEGORY_SUBTITLES: Record<string, string> = {
   festival: '穿梭东西方四季烟火，了解节日背后的故事',
   shanhai: '按原书顺序走完十八卷，探索古人的奇幻山海地图',
   holmes: '跟着贝克街大侦探，从细节里找出破案线索',
-  physics: '从惯性、浮力到静电，把好玩的物理变成家庭小实验',
+  physics: '从惯性、浮力、静电到泡泡与分子，把好玩的理化变成家庭小实验',
 };
 
 function shuffleArray<T>(items: T[]): T[] {

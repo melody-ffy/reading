@@ -72,9 +72,9 @@
     },
     {
       "id": "physics",
-      "name": "奇妙的物理",
+      "name": "奇妙的物理与化学",
       "color": "#2563EB",
-      "icon": "⚡"
+      "icon": "⚗️"
     }
   ],
   "days": [
@@ -1084,6 +1084,102 @@
       "badge": {
         "icon": "⚡",
         "name": "静电小魔法师"
+      }
+    },
+    {
+      "day": 77,
+      "id": "day-77",
+      "categoryId": "physics",
+      "title": "小苏打遇到白醋为什么会冒大泡泡？聊聊神奇的“化学变身”",
+      "summary": "把小苏打倒进白醋里咕嘟冒泡，面团烤成香面包——原来物质也能像乐高一样重拼！",
+      "badgeIcon": "🫧",
+      "status": "ready",
+      "coverImage": "/media/day-77/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-77.json",
+      "badge": {
+        "icon": "🫧",
+        "name": "泡泡化学家"
+      }
+    },
+    {
+      "day": 78,
+      "id": "day-78",
+      "categoryId": "physics",
+      "title": "白糖放进水里“消失”了吗？聊聊爱抱团的水分子",
+      "summary": "为什么白糖和盐能化进水里，炒菜的油却总飘在水面上不肯和好？",
+      "badgeIcon": "💧",
+      "status": "ready",
+      "coverImage": "/media/day-78/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-78.json",
+      "badge": {
+        "icon": "💧",
+        "name": "分子小侦探"
+      }
+    },
+    {
+      "day": 79,
+      "id": "day-79",
+      "categoryId": "physics",
+      "title": "削皮的苹果为什么会变黄？铁钉为什么会长红锈？",
+      "summary": "空气里看不见的“氧气小手”，正在悄悄给万物施展氧化魔法！",
+      "badgeIcon": "🍎",
+      "status": "ready",
+      "coverImage": "/media/day-79/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-79.json",
+      "badge": {
+        "icon": "🍎",
+        "name": "氧气观察员"
+      }
+    },
+    {
+      "day": 80,
+      "id": "day-80",
+      "categoryId": "holmes",
+      "title": "福尔摩斯③：墙上会跳舞的小人密码",
+      "summary": "院墙和窗台上接连冒出古怪的火柴小人画，大侦探竟然靠数数就读懂了悄悄话！",
+      "badgeIcon": "🕺",
+      "status": "ready",
+      "coverImage": "/media/day-80/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-80.json",
+      "badge": {
+        "icon": "🕺",
+        "name": "密码破译员"
+      }
+    },
+    {
+      "day": 81,
+      "id": "day-81",
+      "categoryId": "holmes",
+      "title": "福尔摩斯④：半夜不会叫的看门狗",
+      "summary": "冠军赛马“银色马”在浓雾之夜神秘失踪，破案的关键竟然是“什么也没发生”！",
+      "badgeIcon": "🐕",
+      "status": "ready",
+      "coverImage": "/media/day-81/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-81.json",
+      "badge": {
+        "icon": "🐕",
+        "name": "细节大侦探"
+      }
+    },
+    {
+      "day": 82,
+      "id": "day-82",
+      "categoryId": "holmes",
+      "title": "福尔摩斯⑤：六个一模一样的石膏头像",
+      "summary": "神秘怪客半夜专砸便宜的石膏雕像，啥值钱的都不偷——石膏肚子里到底藏着啥？",
+      "badgeIcon": "🗿",
+      "status": "ready",
+      "coverImage": "/media/day-82/cover.jpg",
+      "hasVideo": false,
+      "dataFile": "/data/articles/day-82.json",
+      "badge": {
+        "icon": "🗿",
+        "name": "黑珍珠猎手"
       }
     }
   ]
